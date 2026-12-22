@@ -18,18 +18,45 @@ from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from truthguard.ingestion.verifier import normalize_key_part
-from truthguard.ledger.models import Claim, Document, SupersessionLink
+from truthguard.ledger.models import (
+    Claim,
+    Document,
+    SupersessionLink,
+    authority_tier_for_doc_type,
+)
 
 logger = logging.getLogger(__name__)
 
 DEFAULT_LLM_MODEL_STRONG = "claude-sonnet-5-5"
 
 EXPLICIT_SUPERSESSION_RE = re.compile(
-    r"\b(?:supersedes|in\s+supersession\s+of|in\s+place\s+of|"
+    r"\b(?:supersedes|superseded|in\s+supersession\s+of|in\s+place\s+of|"
     r"hereby\s+cancelled|replaces|withdrawn)\b",
     re.IGNORECASE,
 )
 _REF_RE = re.compile(r"\bRef\s*:\s*([A-Za-z0-9/.\-_]+)", re.IGNORECASE)
+_META_PREDICATES = {
+    "policy_applicability",
+    "supersedes_document",
+    "supersedes_clause",
+    "modifies_document",
+}
+_PREDICATE_STOPWORDS = {
+    "entitlement",
+    "allocation",
+    "limit",
+    "allowance",
+    "requirement",
+    "rule",
+    "policy",
+    "max",
+    "maximum",
+    "min",
+    "minimum",
+    "period",
+    "duration",
+    "rate",
+}
 
 
 @dataclass(frozen=True)
@@ -99,17 +126,96 @@ def _resolve_target_doc(
     return best_doc
 
 
+def _norm_subject(subject: str) -> str:
+    """Normalize subject text including basic plural stripping."""
+    s = normalize_key_part(subject)
+    words = [w[:-1] if len(w) > 3 and w.endswith("s") else w for w in s.split()]
+    return " ".join(words)
+
+
+def _predicate_tokens(pred: str) -> set[str]:
+    """Extract meaningful normalized tokens from a snake_case predicate."""
+    raw_tokens = normalize_key_part(pred.replace("_", " ")).split()
+    tokens = [
+        t[:-1] if len(t) > 3 and t.endswith("s") else t
+        for t in raw_tokens
+        if t not in _PREDICATE_STOPWORDS
+    ]
+    return set(tokens) if tokens else set(raw_tokens)
+
+
+def _keys_compatible(c1: Any, c2: Any) -> bool:
+    """Return True if two claims address the same subject, attribute, and compatible scope."""
+    pred1 = normalize_key_part(c1.predicate)
+    pred2 = normalize_key_part(c2.predicate)
+    if pred1 in _META_PREDICATES or pred2 in _META_PREDICATES:
+        return False
+
+    # Respect distinct explicit scopes (e.g. 'metro cities' vs 'other cities', 'probation' vs 'full-time')
+    s1 = normalize_key_part(getattr(c1, "scope", None) or "")
+    s2 = normalize_key_part(getattr(c2, "scope", None) or "")
+    if s1 and s2 and s1 != s2 and s1 not in s2 and s2 not in s1:
+        return False
+
+    subj1 = _norm_subject(c1.subject)
+    subj2 = _norm_subject(c2.subject)
+    subj_match = subj1 == subj2 or fuzz.token_sort_ratio(subj1, subj2) >= 75
+    if not subj_match:
+        # Allow subject variation like 'full-time employee with >6m service' vs 'employee'
+        # ONLY if neither is a distinct sub-group like 'probation' / 'contractor'
+        distinct_groups = {"probation", "contractor", "consultant", "director", "female"}
+        g1 = set(subj1.split()) & distinct_groups
+        g2 = set(subj2.split()) & distinct_groups
+        if g1 != g2:
+            return False
+        if fuzz.token_set_ratio(subj1, subj2) >= 85 and (
+            pred1 == pred2
+            or (
+                ({"work", "home"} <= _predicate_tokens(pred1) or {"remote", "work"} <= _predicate_tokens(pred1))
+                and ({"work", "home"} <= _predicate_tokens(pred2) or {"remote", "work"} <= _predicate_tokens(pred2))
+            )
+        ):
+            subj_match = True
+        elif pred1 != pred2:
+            t1 = _predicate_tokens(pred1) | set(subj1.split())
+            t2 = _predicate_tokens(pred2) | set(subj2.split())
+            if len(t1 & t2) < 2:
+                return False
+
+    if pred1 == pred2:
+        return True
+
+    pt1 = _predicate_tokens(pred1)
+    pt2 = _predicate_tokens(pred2)
+    if pt1 == pt2:
+        return True
+    if pt1 and pt2:
+        overlap = len(pt1 & pt2) / max(len(pt1), len(pt2))
+        if overlap >= 0.6 and len(pt1 & pt2) >= 1:
+            return True
+    # Handle synonyms like work_from_home_limit vs remote_work_allowance
+    if ({"work", "home"} <= pt1 or {"remote", "work"} <= pt1) and (
+        {"work", "home"} <= pt2 or {"remote", "work"} <= pt2
+    ):
+        return True
+    return False
+
+
 def explicit_links(claims: list[Any], docs: list[Any]) -> list[LinkCandidate]:
     """Detect explicit supersession links from wording and supersedes_hint."""
     docs_by_id = {d.doc_id: d for d in docs}
     claims_by_doc: dict[UUID, list[Any]] = defaultdict(list)
     for c in claims:
+        if getattr(c, "status", "approved") in {"draft", "withdrawn"}:
+            continue
         claims_by_doc[c.doc_id].append(c)
 
     links: list[LinkCandidate] = []
     seen_pairs: set[tuple[UUID, UUID, str]] = set()
 
     for claim in claims:
+        if getattr(claim, "status", "approved") in {"draft", "withdrawn"}:
+            continue
         hint = getattr(claim, "supersedes_hint", None) or ""
         quote = getattr(claim, "quote", "") or ""
         has_wording = bool(EXPLICIT_SUPERSESSION_RE.search(quote))
@@ -132,13 +238,11 @@ def explicit_links(claims: list[Any], docs: list[Any]) -> list[LinkCandidate]:
         old_claims = claims_by_doc.get(target_doc.doc_id, [])
         new_doc_claims = claims_by_doc.get(claim.doc_id, [])
 
-        # Prefer linking matching (subject, predicate) claims between new_doc and target_doc
+        # Prefer linking compatible claims between new_doc and target_doc
         matched_any = False
         for nc in new_doc_claims:
-            n_key = (normalize_key_part(nc.subject), normalize_key_part(nc.predicate))
             for oc in old_claims:
-                o_key = (normalize_key_part(oc.subject), normalize_key_part(oc.predicate))
-                if n_key == o_key:
+                if _keys_compatible(nc, oc):
                     pair = (nc.claim_id, oc.claim_id, "supersedes")
                     if pair not in seen_pairs:
                         seen_pairs.add(pair)
@@ -185,35 +289,57 @@ def implicit_candidates(
     docs_by_id = {d.doc_id: d for d in (docs or [])}
     skip_pairs = existing_pairs or set()
 
-    buckets: dict[tuple[str, str], list[Any]] = defaultdict(list)
-    for c in claims:
-        key = (normalize_key_part(c.subject), normalize_key_part(c.predicate))
-        buckets[key].append(c)
+    active_claims = [
+        c for c in claims if getattr(c, "status", "approved") not in {"draft", "withdrawn"}
+    ]
 
     results: list[LinkCandidate] = []
     seen: set[tuple[UUID, UUID, str]] = set()
 
-    for _, group in buckets.items():
-        if len(group) < 2:
-            continue
-        for i in range(len(group)):
-            for j in range(i + 1, len(group)):
-                c1, c2 = group[i], group[j]
-                if c1.doc_id == c2.doc_id:
-                    continue
-                if normalize_key_part(c1.value) == normalize_key_part(c2.value):
-                    continue
-                if (c1.claim_id, c2.claim_id) in skip_pairs or (
-                    c2.claim_id,
-                    c1.claim_id,
-                ) in skip_pairs:
-                    continue
+    for i in range(len(active_claims)):
+        for j in range(i + 1, len(active_claims)):
+            c1, c2 = active_claims[i], active_claims[j]
+            if c1.doc_id == c2.doc_id:
+                continue
+            if not _keys_compatible(c1, c2):
+                continue
+            if normalize_key_part(c1.value) == normalize_key_part(c2.value):
+                continue
+            if (c1.claim_id, c2.claim_id) in skip_pairs or (
+                c2.claim_id,
+                c1.claim_id,
+            ) in skip_pairs:
+                continue
 
-                d1 = _doc_date(docs_by_id[c1.doc_id]) if c1.doc_id in docs_by_id else None
-                d2 = _doc_date(docs_by_id[c2.doc_id]) if c2.doc_id in docs_by_id else None
+            d1 = _doc_date(docs_by_id[c1.doc_id]) if c1.doc_id in docs_by_id else None
+            d2 = _doc_date(docs_by_id[c2.doc_id]) if c2.doc_id in docs_by_id else None
 
-                if d1 is not None and d2 is not None and d1 != d2:
-                    newer, older = (c1, c2) if d1 > d2 else (c2, c1)
+            if d1 is not None and d2 is not None and d1 != d2:
+                newer, older = (c1, c2) if d1 > d2 else (c2, c1)
+                newer_doc = docs_by_id.get(newer.doc_id)
+                older_doc = docs_by_id.get(older.doc_id)
+                newer_tier = authority_tier_for_doc_type(
+                    getattr(newer_doc, "doc_type", None)
+                )
+                older_tier = authority_tier_for_doc_type(
+                    getattr(older_doc, "doc_type", None)
+                )
+                # A lower-authority source (e.g. FAQ=4, email=5) cannot silently
+                # supersede a higher-authority policy/circular (tier=2); flag conflict.
+                if newer_tier > older_tier:
+                    pair = (newer.claim_id, older.claim_id, "conflict")
+                    if pair not in seen:
+                        seen.add(pair)
+                        results.append(
+                            LinkCandidate(
+                                new_claim_id=newer.claim_id,
+                                old_claim_id=older.claim_id,
+                                link_type="conflict",
+                                confidence=0.65,
+                                method="authority_conflict",
+                            )
+                        )
+                else:
                     pair = (newer.claim_id, older.claim_id, "supersedes")
                     if pair not in seen:
                         seen.add(pair)
@@ -226,23 +352,23 @@ def implicit_candidates(
                                 method="date_order",
                             )
                         )
-                else:
-                    # Equal or missing dates: surface as unresolved conflict
-                    first, second = (
-                        (c1, c2) if str(c1.claim_id) < str(c2.claim_id) else (c2, c1)
-                    )
-                    pair = (first.claim_id, second.claim_id, "conflict")
-                    if pair not in seen:
-                        seen.add(pair)
-                        results.append(
-                            LinkCandidate(
-                                new_claim_id=first.claim_id,
-                                old_claim_id=second.claim_id,
-                                link_type="conflict",
-                                confidence=0.50,
-                                method="implicit_conflict",
-                            )
+            else:
+                # Equal or missing dates: surface as unresolved conflict
+                first, second = (
+                    (c1, c2) if str(c1.claim_id) < str(c2.claim_id) else (c2, c1)
+                )
+                pair = (first.claim_id, second.claim_id, "conflict")
+                if pair not in seen:
+                    seen.add(pair)
+                    results.append(
+                        LinkCandidate(
+                            new_claim_id=first.claim_id,
+                            old_claim_id=second.claim_id,
+                            link_type="conflict",
+                            confidence=0.50,
+                            method="implicit_conflict",
                         )
+                    )
 
     return results
 

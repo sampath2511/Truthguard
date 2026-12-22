@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>TruthGuard — Low-Level Architecture Specification</title>
+  <style>
+{{STYLE_CSS}}
+  </style>
+</head>
+<body>
+
+  <!-- Section 1 / Cover Page -->
+  <section id="sec-01" class="cover-page">
+    <div>
+      <div class="cover-kicker">Architecture Reference Specification · Step 1–5 Complete Codebase</div>
+      <h1 class="cover-title">TruthGuard Low-Level Architecture</h1>
+      <p class="cover-subtitle">
+        Conflict-aware document QA platform built on an atomic Postgres + pgvector Truth Ledger,
+        deterministic code verification, local NLI Critic, and deterministic Authority Calculus Resolver.
+        Every table, schema, constant, regex, endpoint, and diagram in this document is derived
+        programmatically from source code and live system introspection.
+      </p>
+
+      <div class="cover-badges">
+        <span class="pill pill-teal">Python {{PYTHON_VERSION}} + FastAPI</span>
+        <span class="pill pill-purple">PostgreSQL 16 + pgvector {{PGVECTOR_VERSION}}</span>
+        <span class="pill pill-gray">React 18 + TypeScript SPA</span>
+        <span class="pill pill-teal">Alembic Head: {{ALEMBIC_VERSION}}</span>
+        <span class="pill pill-teal">Offline Suite: {{PYTEST_SUMMARY}}</span>
+      </div>
+
+      <table class="cover-summary-grid">
+        <tr>
+          <th>Document Title</th>
+          <td>TruthGuard Low-Level Architecture Specification</td>
+        </tr>
+        <tr>
+          <th>Code Version (Git HEAD)</th>
+          <td><code>{{GIT_COMMIT}}</code> (committed {{GIT_COMMIT_DATE}})</td>
+        </tr>
+        <tr>
+          <th>Generated Timestamp</th>
+          <td>{{GENERATED_LOCAL}} (UTC: {{GENERATED_UTC}})</td>
+        </tr>
+        <tr>
+          <th>Live Database Snapshot</th>
+          <td>{{DB_TABLES_COUNT}} tables · {{DOCS_COUNT}} ingested documents · {{CLAIMS_COUNT}} verified claims · {{LINKS_COUNT}} links</td>
+        </tr>
+        <tr>
+          <th>API Surface</th>
+          <td>{{ENDPOINTS_COUNT}} OpenAPI routes introspected from <code>{{OPENAPI_SOURCE}}</code></td>
+        </tr>
+        <tr>
+          <th>Architecture Deck (.pptx)</th>
+          <td>{{PPTX_STATUS}}</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="cover-meta-footer">
+      <span>TruthGuard Repository Architecture Artifact</span>
+      <span>Reproducible via: <code>python scripts/build_architecture_doc.py</code></span>
+    </div>
+  </section>
+
+  <!-- Table of Contents -->
+  <section id="toc" class="toc-section">
+    <h2 class="sec-title"><span class="sec-num">TOC</span> Table of Contents &amp; Diagram Index</h2>
+    <p class="muted">All internal links navigate directly to the corresponding architectural section.</p>
+{{TOC_HTML}}
+  </section>
+
+  <!-- Sections 2 through 22 -->
+{{BODY_HTML}}
+
+</body>
+</html>

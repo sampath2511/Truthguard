@@ -1,0 +1,274 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1320 860" width="1320" height="860" role="img" aria-label="3. Module Dependency Graph (Generated from Python AST Imports)">
+<defs>
+  <style>
+    .tg-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+    .tg-sub { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; fill: #475569; }
+    .tg-box-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px; font-weight: 700; }
+    .tg-box-line { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; }
+    .tg-mono { font-family: "Consolas", "Courier New", monospace; font-size: 11.2px; }
+    .tg-edge-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 11.8px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round; }
+    .tg-badge { font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700; }
+  </style>
+  <marker id="arrow-code" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/></marker>
+  <marker id="arrow-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#6d28d9"/></marker>
+  <marker id="arrow-ui" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/></marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+</defs>
+<rect x="0" y="0" width="1320" height="860" fill="#ffffff" rx="6"/>
+<text x="24" y="34" class="tg-title">3. Module Dependency Graph (Generated from Python AST Imports)</text>
+<text x="24" y="54" class="tg-sub">31 implementation modules, 139 internal truthguard.* import edges parsed via ast.parse()</text>
+<rect x="20" y="64.0" width="1280" height="86.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="32" y="79.0" style="font-family: Segoe UI, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #64748b;">LAYER 1: API ENTRYPOINT</text>
+<rect x="20" y="182.0" width="1280" height="86.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="32" y="197.0" style="font-family: Segoe UI, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #64748b;">LAYER 2: ORCHESTRATION &amp; GENERATION</text>
+<rect x="20" y="314.0" width="1280" height="86.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="32" y="329.0" style="font-family: Segoe UI, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #64748b;">LAYER 3: CHECKS, RULES &amp; EXTRACTION</text>
+<rect x="20" y="446.0" width="1280" height="86.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="32" y="461.0" style="font-family: Segoe UI, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #64748b;">LAYER 4A: CONFIG &amp; SCHEMAS</text>
+<rect x="20" y="572.0" width="1280" height="86.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="32" y="587.0" style="font-family: Segoe UI, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #64748b;">LAYER 4B: PARSERS &amp; SEARCH HELPERS</text>
+<rect x="20" y="708.0" width="1280" height="86.0" rx="8" fill="#f8fafc" stroke="#e2e8f0" stroke-width="1"/>
+<text x="32" y="723.0" style="font-family: Segoe UI, Arial, sans-serif; font-size: 10.5px; font-weight: 700; fill: #64748b;">LAYER 5: CORE INFRASTRUCTURE (LLM &amp; POSTGRES)</text>
+<path d="M 651.0 140.0 C 651.0 172.0, 180.0 172.0, 180.0 204.0" fill="none" stroke="#0f766e" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 655.5 140.0 C 655.5 172.0, 420.0 172.0, 420.0 204.0" fill="none" stroke="#0f766e" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 660.0 140.0 C 660.0 304.0, 420.0 304.0, 420.0 468.0" fill="none" stroke="#0f766e" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 664.5 140.0 C 664.5 172.0, 660.0 172.0, 660.0 204.0" fill="none" stroke="#0f766e" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 669.0 140.0 C 669.0 435.0, 300.0 435.0, 300.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 651.0 140.0 C 651.0 435.0, 780.0 435.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 655.5 140.0 C 655.5 435.0, 1020.0 435.0, 1020.0 730.0" fill="none" stroke="#475569" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 660.0 140.0 C 660.0 172.0, 900.0 172.0, 900.0 204.0" fill="none" stroke="#0f766e" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 664.5 140.0 C 664.5 367.0, 180.0 367.0, 180.0 594.0" fill="none" stroke="#0f766e" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 669.0 140.0 C 669.0 238.0, 1230.9 238.0, 1230.9 336.0" fill="none" stroke="#0f766e" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 651.0 140.0 C 651.0 367.0, 1140.0 367.0, 1140.0 594.0" fill="none" stroke="#0f766e" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 655.5 140.0 C 655.5 172.0, 1140.0 172.0, 1140.0 204.0" fill="none" stroke="#0f766e" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 89.1 390.0 C 89.1 429.0, 420.0 429.0, 420.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 93.6 390.0 C 93.6 560.0, 780.0 560.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 98.1 390.0 C 98.1 492.0, 1140.0 492.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 203.3 336.0 Q 146.2 314.0 89.1 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 203.3 336.0 Q 317.5 314.0 431.6 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 203.3 390.0 C 203.3 429.0, 180.0 429.0, 180.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 207.8 390.0 C 207.8 429.0, 420.0 429.0, 420.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 203.3 336.0 Q 488.7 314.0 774.2 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 194.3 390.0 C 194.3 560.0, 780.0 560.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 198.8 390.0 C 198.8 560.0, 1020.0 560.0, 1020.0 730.0" fill="none" stroke="#475569" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 203.3 390.0 C 203.3 492.0, 420.0 492.0, 420.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 207.8 390.0 C 207.8 492.0, 660.0 492.0, 660.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 203.3 336.0 Q 717.1 314.0 1230.9 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 194.3 390.0 C 194.3 492.0, 1140.0 492.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 317.5 336.0 Q 203.3 314.0 89.1 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 317.5 336.0 Q 374.5 314.0 431.6 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 322.0 390.0 C 322.0 429.0, 180.0 429.0, 180.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 326.5 390.0 C 326.5 429.0, 420.0 429.0, 420.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 317.5 336.0 Q 545.8 314.0 774.2 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 313.0 390.0 C 313.0 560.0, 1020.0 560.0, 1020.0 730.0" fill="none" stroke="#475569" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 317.5 390.0 C 317.5 492.0, 1140.0 492.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 431.6 336.0 Q 260.4 314.0 89.1 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 440.6 390.0 C 440.6 429.0, 420.0 429.0, 420.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 422.6 390.0 C 422.6 492.0, 1140.0 492.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 545.8 336.0 Q 317.5 314.0 89.1 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 545.8 336.0 Q 374.5 314.0 203.3 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 550.3 390.0 C 550.3 429.0, 420.0 429.0, 420.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 554.8 390.0 C 554.8 560.0, 780.0 560.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 545.8 336.0 Q 888.4 314.0 1230.9 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 541.3 390.0 C 541.3 492.0, 1140.0 492.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 660.0 336.0 Q 374.5 314.0 89.1 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 664.5 390.0 C 664.5 429.0, 420.0 429.0, 420.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 669.0 390.0 C 669.0 492.0, 1140.0 492.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 180.0 468.0 C 180.0 402.0, 774.2 402.0, 774.2 390.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 175.5 522.0 C 175.5 626.0, 1020.0 626.0, 1020.0 730.0" fill="none" stroke="#475569" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 180.0 258.0 C 180.0 297.0, 89.1 297.0, 89.1 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 184.5 258.0 C 184.5 297.0, 203.3 297.0, 203.3 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 189.0 258.0 C 189.0 297.0, 317.5 297.0, 317.5 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 171.0 258.0 C 171.0 297.0, 431.6 297.0, 431.6 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 175.5 258.0 C 175.5 297.0, 545.8 297.0, 545.8 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 180.0 258.0 C 180.0 297.0, 660.0 297.0, 660.0 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 184.5 258.0 C 184.5 363.0, 180.0 363.0, 180.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 189.0 258.0 C 189.0 363.0, 420.0 363.0, 420.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 171.0 258.0 C 171.0 297.0, 1230.9 297.0, 1230.9 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 175.5 258.0 C 175.5 426.0, 1140.0 426.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 420.0 258.0 C 420.0 363.0, 180.0 363.0, 180.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 420.0 204.0 Q 300.0 182.0 180.0 204.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 429.0 258.0 C 429.0 363.0, 420.0 363.0, 420.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 411.0 258.0 C 411.0 494.0, 300.0 494.0, 300.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 415.5 258.0 C 415.5 494.0, 780.0 494.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 420.0 258.0 C 420.0 297.0, 1230.9 297.0, 1230.9 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 424.5 258.0 C 424.5 426.0, 1140.0 426.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 420.0 204.0 Q 780.0 182.0 1140.0 204.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 411.0 522.0 C 411.0 626.0, 1020.0 626.0, 1020.0 730.0" fill="none" stroke="#475569" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 415.5 522.0 C 415.5 558.0, 1140.0 558.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 660.0 258.0 C 660.0 363.0, 660.0 363.0, 660.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 664.5 258.0 C 664.5 363.0, 900.0 363.0, 900.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 669.0 258.0 C 669.0 297.0, 774.2 297.0, 774.2 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 651.0 258.0 C 651.0 297.0, 888.4 297.0, 888.4 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 655.5 258.0 C 655.5 297.0, 1002.5 297.0, 1002.5 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 660.0 258.0 C 660.0 494.0, 300.0 494.0, 300.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 664.5 258.0 C 664.5 494.0, 540.0 494.0, 540.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 669.0 258.0 C 669.0 494.0, 780.0 494.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 651.0 258.0 C 651.0 426.0, 660.0 426.0, 660.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 769.7 390.0 C 769.7 560.0, 1020.0 560.0, 1020.0 730.0" fill="none" stroke="#475569" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 888.4 336.0 Q 945.5 314.0 1002.5 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 892.9 390.0 C 892.9 560.0, 780.0 560.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1011.5 390.0 C 1011.5 429.0, 660.0 429.0, 660.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1140.0 468.0 C 1140.0 402.0, 774.2 402.0, 774.2 390.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 895.5 258.0 C 895.5 363.0, 420.0 363.0, 420.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 900.0 258.0 C 900.0 494.0, 300.0 494.0, 300.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 904.5 258.0 C 904.5 494.0, 780.0 494.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 909.0 258.0 C 909.0 363.0, 1140.0 363.0, 1140.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 891.0 258.0 C 891.0 297.0, 1116.7 297.0, 1116.7 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 895.5 258.0 C 895.5 426.0, 180.0 426.0, 180.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 900.0 258.0 C 900.0 426.0, 420.0 426.0, 420.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 904.5 258.0 C 904.5 426.0, 660.0 426.0, 660.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 909.0 258.0 C 909.0 426.0, 1140.0 426.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1116.7 336.0 Q 660.0 314.0 203.3 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1116.7 336.0 Q 774.2 314.0 431.6 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1116.7 390.0 C 1116.7 429.0, 1140.0 429.0, 1140.0 468.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1121.2 390.0 C 1121.2 492.0, 180.0 492.0, 180.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1125.7 390.0 C 1125.7 492.0, 420.0 492.0, 420.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1107.7 390.0 C 1107.7 492.0, 660.0 492.0, 660.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 180.0 594.0 C 180.0 531.0, 420.0 531.0, 420.0 522.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 420.0 648.0 C 420.0 689.0, 300.0 689.0, 300.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 424.5 648.0 C 424.5 689.0, 780.0 689.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 420.0 594.0 Q 540.0 572.0 660.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 660.0 594.0 C 660.0 465.0, 774.2 465.0, 774.2 390.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 655.5 648.0 C 655.5 689.0, 540.0 689.0, 540.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 660.0 648.0 C 660.0 689.0, 780.0 689.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 664.5 648.0 C 664.5 689.0, 1020.0 689.0, 1020.0 730.0" fill="none" stroke="#475569" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1239.9 390.0 C 1239.9 560.0, 300.0 560.0, 300.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1221.9 390.0 C 1221.9 560.0, 780.0 560.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1226.4 390.0 C 1226.4 492.0, 420.0 492.0, 420.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1230.9 390.0 C 1230.9 492.0, 660.0 492.0, 660.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1235.4 390.0 C 1235.4 492.0, 900.0 492.0, 900.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 900.0 594.0 C 900.0 465.0, 774.2 465.0, 774.2 390.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 891.0 648.0 C 891.0 689.0, 540.0 689.0, 540.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 895.5 648.0 C 895.5 689.0, 780.0 689.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 900.0 594.0 Q 780.0 572.0 660.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1144.5 648.0 C 1144.5 689.0, 1020.0 689.0, 1020.0 730.0" fill="none" stroke="#475569" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1149.0 258.0 C 1149.0 297.0, 774.2 297.0, 774.2 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1131.0 258.0 C 1131.0 494.0, 300.0 494.0, 300.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1135.5 258.0 C 1135.5 494.0, 780.0 494.0, 780.0 730.0" fill="none" stroke="#8b5cf6" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1140.0 258.0 C 1140.0 494.0, 1020.0 494.0, 1020.0 730.0" fill="none" stroke="#475569" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1144.5 258.0 C 1144.5 426.0, 420.0 426.0, 420.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1149.0 258.0 C 1149.0 297.0, 1230.9 297.0, 1230.9 336.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<path d="M 1131.0 258.0 C 1131.0 426.0, 1140.0 426.0, 1140.0 594.0" fill="none" stroke="#94a3b8" stroke-width="1.25" stroke-opacity="0.56" marker-end="url(#arrow-ui)"/>
+<rect x="550.0" y="86.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="660.0" y="111.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">api.main</text>
+<text x="660.0" y="132.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">707 LOC</text>
+<rect x="70.0" y="204.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="180.0" y="229.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">critic.critic</text>
+<text x="180.0" y="250.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">338 LOC</text>
+<rect x="310.0" y="204.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="420.0" y="229.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">critic.loop</text>
+<text x="420.0" y="250.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">328 LOC</text>
+<rect x="550.0" y="204.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="660.0" y="229.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">ingestion.ingest</text>
+<text x="660.0" y="250.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">374 LOC</text>
+<rect x="790.0" y="204.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="900.0" y="222.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #115e59;">resolver.</text>
+<text x="900.0" y="236.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #0f172a;">resolver</text>
+<text x="900.0" y="250.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">341 LOC</text>
+<rect x="1030.0" y="204.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="1140.0" y="222.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #115e59;">synthesis.</text>
+<text x="1140.0" y="236.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #0f172a;">synthesizer</text>
+<text x="1140.0" y="250.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">671 LOC</text>
+<rect x="38.0" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="89.1" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">critic.checks.</text>
+<text x="89.1" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">citation_check</text>
+<text x="89.1" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">225 LOC</text>
+<rect x="152.2" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="203.3" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">critic.checks.</text>
+<text x="203.3" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">ledger_pull_check</text>
+<text x="203.3" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">765 LOC</text>
+<rect x="266.4" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="317.5" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">critic.checks.</text>
+<text x="317.5" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">nli_check</text>
+<text x="317.5" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">542 LOC</text>
+<rect x="380.5" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="431.6" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">critic.checks.</text>
+<text x="431.6" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">numeric_date_check</text>
+<text x="431.6" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">469 LOC</text>
+<rect x="494.7" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="545.8" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">critic.checks.</text>
+<text x="545.8" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">rules</text>
+<text x="545.8" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">331 LOC</text>
+<rect x="608.9" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="660.0" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">critic.checks.</text>
+<text x="660.0" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">unsupported_check</text>
+<text x="660.0" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">42 LOC</text>
+<rect x="723.1" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="774.2" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">ingestion.</text>
+<text x="774.2" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">proposer</text>
+<text x="774.2" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">314 LOC</text>
+<rect x="837.3" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="888.4" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">ingestion.</text>
+<text x="888.4" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">supersession</text>
+<text x="888.4" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">483 LOC</text>
+<rect x="951.5" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="1002.5" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">ingestion.</text>
+<text x="1002.5" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">verifier</text>
+<text x="1002.5" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">405 LOC</text>
+<rect x="1065.6" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="1116.7" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">resolver.</text>
+<text x="1116.7" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">rules</text>
+<text x="1116.7" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">938 LOC</text>
+<rect x="1179.8" y="336.0" width="102.2" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="1230.9" y="354.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #115e59;">retrieval.</text>
+<text x="1230.9" y="368.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.0px; font-weight: 700; fill: #0f172a;">retriever</text>
+<text x="1230.9" y="382.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">544 LOC</text>
+<rect x="70.0" y="468.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="180.0" y="493.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">critic.config</text>
+<text x="180.0" y="514.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">167 LOC</text>
+<rect x="310.0" y="468.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="420.0" y="493.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">critic.schemas</text>
+<text x="420.0" y="514.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">207 LOC</text>
+<rect x="550.0" y="468.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="660.0" y="486.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #115e59;">ingestion.</text>
+<text x="660.0" y="500.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #0f172a;">chunker</text>
+<text x="660.0" y="514.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">225 LOC</text>
+<rect x="790.0" y="468.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="900.0" y="486.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #115e59;">ingestion.</text>
+<text x="900.0" y="500.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #0f172a;">parsers</text>
+<text x="900.0" y="514.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">136 LOC</text>
+<rect x="1030.0" y="468.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="1140.0" y="493.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">resolver.config</text>
+<text x="1140.0" y="514.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">71 LOC</text>
+<rect x="70.0" y="594.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="180.0" y="619.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">resolver.schemas</text>
+<text x="180.0" y="640.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">146 LOC</text>
+<rect x="310.0" y="594.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="420.0" y="612.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #115e59;">retrieval.</text>
+<text x="420.0" y="626.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #0f172a;">ledger_pull</text>
+<text x="420.0" y="640.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">191 LOC</text>
+<rect x="550.0" y="594.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="660.0" y="612.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #115e59;">retrieval.</text>
+<text x="660.0" y="626.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #0f172a;">query_analysis</text>
+<text x="660.0" y="640.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">926 LOC</text>
+<rect x="790.0" y="594.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="900.0" y="619.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">retrieval.search</text>
+<text x="900.0" y="640.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">355 LOC</text>
+<rect x="1030.0" y="594.0" width="220.0" height="54.0" rx="6" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="1140.0" y="612.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #115e59;">synthesis.</text>
+<text x="1140.0" y="626.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #0f172a;">schemas</text>
+<text x="1140.0" y="640.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">99 LOC</text>
+<rect x="190.0" y="730.0" width="220.0" height="54.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="300.0" y="755.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #1e1b4b;">ledger.db</text>
+<text x="300.0" y="776.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">76 LOC</text>
+<rect x="430.0" y="730.0" width="220.0" height="54.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="540.0" y="748.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #5b21b6;">ledger.</text>
+<text x="540.0" y="762.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 10.8px; font-weight: 700; fill: #1e1b4b;">embeddings</text>
+<text x="540.0" y="776.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">43 LOC</text>
+<rect x="670.0" y="730.0" width="220.0" height="54.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="780.0" y="755.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #1e1b4b;">ledger.models</text>
+<text x="780.0" y="776.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">310 LOC</text>
+<rect x="910.0" y="730.0" width="220.0" height="54.0" rx="6" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<text x="1020.0" y="755.0" text-anchor="middle" style="font-family: Consolas, monospace; font-size: 11px; font-weight: 700; fill: #0f172a;">llm_provider</text>
+<text x="1020.0" y="776.0" text-anchor="middle" style="font-family: Segoe UI, sans-serif; font-size: 9.8px; fill: #475569;">1841 LOC</text>
+<line x1="20" y1="817" x2="1300" y2="817" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="24" y="828" width="18" height="14" rx="3" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="49" y="839" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Code / Verification Logic</text>
+<rect x="274" y="828" width="18" height="14" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="299" y="839" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Database / Postgres + pgvector</text>
+<rect x="524" y="828" width="18" height="14" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<text x="549" y="839" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">UI / LLM Provider / ML Model</text>
+<rect x="774" y="828" width="18" height="14" rx="3" fill="#fafafa" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>
+<text x="799" y="839" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Optional / Conditional / Planned</text>
+</svg>

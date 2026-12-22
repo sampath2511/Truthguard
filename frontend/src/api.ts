@@ -1,9 +1,15 @@
 import type {
+  CheckedAnswer,
   ClaimItem,
   ConflictItem,
   DocumentItem,
+  DraftAnswer,
   HealthResponse,
   IngestReport,
+  LLMStatusResponse,
+  LedgerScopeItem,
+  ResolvedAnswer,
+  RetrievalResult,
   SupersessionLinkItem,
 } from "./types";
 
@@ -55,6 +61,10 @@ export function fetchHealth(signal?: AbortSignal): Promise<HealthResponse> {
   return requestJson<HealthResponse>("/health", { signal });
 }
 
+export function fetchLlmStatus(signal?: AbortSignal): Promise<LLMStatusResponse> {
+  return requestJson<LLMStatusResponse>("/llm/status", { signal });
+}
+
 export function fetchDocuments(signal?: AbortSignal): Promise<DocumentItem[]> {
   return requestJson<DocumentItem[]>("/documents", { signal });
 }
@@ -82,6 +92,92 @@ export function fetchClaimSupersession(
 
 export function fetchConflicts(signal?: AbortSignal): Promise<ConflictItem[]> {
   return requestJson<ConflictItem[]>("/conflicts", { signal });
+}
+
+export function fetchLedgerScopes(signal?: AbortSignal): Promise<LedgerScopeItem[]> {
+  return requestJson<LedgerScopeItem[]>("/ledger/scopes", { signal });
+}
+
+export interface RetrievePayload {
+  question: string;
+  as_of?: string;
+  asker_scope?: string;
+  top_k?: number;
+}
+
+export function retrieveTruth(
+  payload: RetrievePayload,
+  signal?: AbortSignal
+): Promise<RetrievalResult> {
+  return requestJson<RetrievalResult>("/retrieve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      question: payload.question,
+      as_of: payload.as_of?.trim() ? payload.as_of.trim() : null,
+      asker_scope: payload.asker_scope?.trim() ? payload.asker_scope.trim() : null,
+      top_k: payload.top_k ?? 10,
+    }),
+    signal,
+  });
+}
+
+export function synthesizeDraft(
+  payload: RetrievePayload,
+  signal?: AbortSignal
+): Promise<DraftAnswer> {
+  return requestJson<DraftAnswer>("/synthesize", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      question: payload.question,
+      as_of: payload.as_of?.trim() ? payload.as_of.trim() : null,
+      asker_scope: payload.asker_scope?.trim() ? payload.asker_scope.trim() : null,
+      top_k: payload.top_k ?? 10,
+    }),
+    signal,
+  });
+}
+
+export function askChecked(
+  payload: RetrievePayload,
+  signal?: AbortSignal
+): Promise<CheckedAnswer> {
+  return requestJson<CheckedAnswer>("/ask", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      question: payload.question,
+      as_of: payload.as_of?.trim() ? payload.as_of.trim() : null,
+      asker_scope: payload.asker_scope?.trim() ? payload.asker_scope.trim() : null,
+      top_k: payload.top_k ?? 10,
+    }),
+    signal,
+  });
+}
+
+export interface ResolvePayload {
+  checked_answer?: CheckedAnswer;
+  draft?: DraftAnswer;
+  as_of?: string;
+  asker_scope?: string;
+}
+
+export function resolveAnswer(
+  payload: ResolvePayload,
+  signal?: AbortSignal
+): Promise<ResolvedAnswer> {
+  return requestJson<ResolvedAnswer>("/resolve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      checked_answer: payload.checked_answer ?? null,
+      draft: payload.draft ?? null,
+      as_of: payload.as_of?.trim() ? payload.as_of.trim() : null,
+      asker_scope: payload.asker_scope?.trim() ? payload.asker_scope.trim() : null,
+    }),
+    signal,
+  });
 }
 
 export interface IngestPayload {

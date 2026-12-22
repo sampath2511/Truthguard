@@ -1,0 +1,12 @@
+NEXORA TECHNOLOGIES PRIVATE LIMITED
+INFORMATION SECURITY POLICY - VERSION 2
+Draft Information Security Policy v2 (Ref: IT/DRAFT/2025/02)
+Issued: 1 November 2025
+Status: DRAFT - NOT APPROVED FOR USE
+
+1. Passwords
+1.1 Passwords must be at least 14 characters long.
+1.2 Passwords must be changed every 60 days.
+
+2. Incidents
+2.1 Any security incident must be reported to the IT Security team within 12 hours of discovery.

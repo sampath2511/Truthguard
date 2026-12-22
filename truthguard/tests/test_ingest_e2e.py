@@ -127,6 +127,49 @@ class _FakeMessages:
                 }
             )
 
+        if "minimum attendance requirement of 65%" in user_msg:
+            claims.append(
+                {
+                    "claim_text": "UG students require a minimum attendance requirement of 65% per semester according to FAQ.",
+                    "subject": "UG students",
+                    "predicate": "minimum_attendance",
+                    "value": "65%",
+                    "unit": "%",
+                    "scope": "UG",
+                    "quote": "According to the student FAQ, undergraduate (UG) students require a minimum attendance requirement of 65% per semester.",
+                    "qualifiers": {"applies_to": "UG"},
+                    "supersedes_hint": None,
+                }
+            )
+        if "Contractor staff must maintain" in user_msg:
+            claims.append(
+                {
+                    "claim_text": "Contractor staff must maintain a minimum attendance requirement of 90% on-site per month.",
+                    "subject": "contractor staff",
+                    "predicate": "minimum_attendance",
+                    "value": "90%",
+                    "unit": "%",
+                    "scope": "contractor",
+                    "quote": "Contractor staff must maintain a minimum attendance requirement of 90% on-site per month.",
+                    "qualifiers": {"applies_to": "contractor"},
+                    "supersedes_hint": None,
+                }
+            )
+        if "minimum attendance requirement of 80%" in user_msg:
+            claims.append(
+                {
+                    "claim_text": "UG students must maintain a minimum attendance requirement of 80% in each semester according to Dean Office email.",
+                    "subject": "UG students",
+                    "predicate": "minimum_attendance",
+                    "value": "80%",
+                    "unit": "%",
+                    "scope": "UG",
+                    "quote": "all undergraduate (UG) students must maintain a minimum attendance requirement of 80% in each semester.",
+                    "qualifiers": {"applies_to": "UG"},
+                    "supersedes_hint": None,
+                }
+            )
+
         payload = json.dumps({"claims": claims})
         return SimpleNamespace(content=[SimpleNamespace(text=payload)])
 
@@ -154,7 +197,7 @@ def _clean_fixture_docs() -> None:
 def test_ingest_e2e_all_fixtures_and_idempotency(tmp_path: Path) -> None:
     fake_llm = FakeLLM()
     fixture_files = sorted(FIXTURES_DIR.glob("*.txt"))
-    assert len(fixture_files) == 4
+    assert len(fixture_files) == 6
 
     reports = []
     for fpath in fixture_files:

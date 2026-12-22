@@ -22,7 +22,10 @@ def _get_model() -> Any:
 
         model_name = os.getenv("EMBEDDING_MODEL", DEFAULT_EMBEDDING_MODEL)
         logger.info("Loading embedding model: %s", model_name)
-        _model = SentenceTransformer(model_name)
+        try:
+            _model = SentenceTransformer(model_name, local_files_only=True)
+        except Exception:
+            _model = SentenceTransformer(model_name)
     return _model
 
 

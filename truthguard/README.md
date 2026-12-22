@@ -82,6 +82,51 @@ Endpoints:
 - `GET /claims?doc_id=&subject=` — query verified claims
 - `GET /claims/{claim_id}/supersession` — list supersession/conflict links for a claim
 - `GET /conflicts` — list supersession and conflict links with both claims and quotes
+- `POST /retrieve` — run hybrid retrieval over claims and chunks
+- `POST /synthesize` — retrieve and synthesize a single atomic DraftAnswer round
+- `POST /ask` — run retrieve -> synthesize -> Red-Team Critic loop (`MAX_ROUNDS=2`) -> deterministic Step 5 Resolver (`Authority Calculus`), return `resolution`, `llm_info`, and persist `critic_runs` + `resolver_runs`
+- `POST /critique` — run the 5 Critic checks and deterministic rules on a supplied DraftAnswer
+- `POST /resolve` — run pure-code Step 5 Authority Calculus on a supplied `CheckedAnswer` or `DraftAnswer`
+- `GET /critic/runs?limit=20` — list recent Critic verification audit runs
+- `GET /resolver/runs?limit=20` — list recent Step 5 Resolver audit runs
+- `GET /llm/status` — list configured LLM provider chain, model eligibility, OpenRouter catalog verification status, and per-model circuit breaker state (no secrets)
+
+## Multi-Provider LLM Fallback & Resilience
+
+TruthGuard routes all shared LLM calls (`ingestion/proposer.py`, Synthesizer, Critic optional LLM steps, and optional key mapping) through one shared fallback wrapper (`truthguard/llm_provider.py`). Every response still passes through the full deterministic verification pipeline (**LLM proposes, code verifies**).
+
+> **Warning:** OpenRouter free endpoints may collect, store, or use submitted data according to their applicable policies. Do not enable free-model fallback for confidential, private, or sensitive documents. To forbid free OpenRouter endpoints completely, set `LLM_ALLOW_FREE_FALLBACK=false`.
+
+Configure in `truthguard\.env` (see [`.env.example`](.env.example)):
+- `LLM_PROVIDER_CHAIN` — ordered comma-separated providers (`gemini,openrouter` by default). If unset, preserves `LLM_PROVIDER` first (defaulting to `gemini,openrouter`), and appends `anthropic` automatically only when a real `ANTHROPIC_API_KEY` is configured and not already listed.
+- `LLM_PROVIDER` — backward-compatible primary provider (`gemini`, `openrouter`, or `anthropic`).
+- `GEMINI_API_KEY`, `GEMINI_MODEL` (default `gemini-3.5-flash-lite`), `GEMINI_FALLBACK_MODEL` (optional secondary Gemini model, defaults to empty) — verified against Gemini's model catalog at startup.
+- `OPENROUTER_API_KEY`, `OPENROUTER_BASE_URL`, `OPENROUTER_MODELS` (text-only defaults `nvidia/nemotron-3-ultra-550b-a55b:free,nvidia/nemotron-3.5-lightning:free`) — OpenRouter Chat Completions backup slugs verified at startup via `GET {OPENROUTER_BASE_URL}/models`. Any `-vl` or image-input model is skipped automatically.
+- `LLM_ALLOW_FREE_FALLBACK` — set `false` to block all `:free` OpenRouter models.
+- `LLM_MAX_ATTEMPTS_PER_MODEL` (default `3`), `LLM_BACKOFF_BASE_SECONDS` (default `2`), `LLM_REQUEST_TIMEOUT_SECONDS` (default `60`) — exponential backoff with jitter and `Retry-After` support for transient errors (`429`, `5xx`, timeouts, connection errors). Permanent errors (`400`, `401`, `403`, `404`) never retry and mark the model `disabled` for the rest of the process.
+- `LLM_CIRCUIT_BREAKER_SECONDS` (default `60`) — opens a per-`(provider, model)` circuit after transient exhaustion so subsequent requests skip straight to healthy backups until cooldown expires.
+- `KEY_MERGE_MIN` (default `0.85`) — calibrated minimum similarity for merging near-duplicate ledger attributes during ingestion and via `scripts/normalize_existing_keys.py` (raw proposed attributes are preserved in `claims.raw_attribute`).
+
+Verify live OpenRouter backup responses in an isolated temporary corpus:
+
+```powershell
+.\.venv\Scripts\python scripts\try_fallback.py
+```
+
+## Red-Team Critic Settings (Step 4)
+
+Configure in `truthguard\.env` (defaults shown in `.env.example`):
+- `CRITIC_LLM_MODE` — `hybrid` or `off` (defaults to `hybrid` if a real LLM key is set, else `off`). In `off` mode, no LLM calls are made and NLI-borderline claims stay `UNRESOLVED`.
+- `CRITIC_MAX_LLM_CALLS_PER_RUN` — max Critic LLM calls per `/ask` run (default `3`).
+- `CRITIC_COUNTER_QUERY_MAX` — max short counter-query phrases proposed by the Critic LLM (default `8`).
+- `NLI_MODEL` — local cross-encoder model (default `cross-encoder/nli-deberta-v3-small`, ~552 MB).
+- `NLI_ENTAIL_MIN` / `NLI_CONTRA_MIN` — calibrated NLI probability thresholds (default `0.65` / `0.50`; sweep via `scripts\calibrate_critic.py`).
+
+## Resolver / Authority Calculus Settings (Step 5)
+
+The Step 5 Resolver runs **100% deterministic code** (zero LLM calls; fixed template explanations only; never mutates ledger tables) in strict rule order:
+`STATUS -> DATE -> SCOPE -> SUPERSESSION -> AUTHORITY -> RECENCY -> FINAL -> DISAGREEING LOWER TIER`.
+- `SUPERSESSION_MIN_CONFIDENCE` — minimum confidence for `implicit_conflict` links to take effect in Step 4 (`SUPERSESSION`) before falling through to tier/recency checks (default `0.8`).
 
 ## Run everything
 
@@ -107,3 +152,23 @@ npm run dev
 
 # 6. Open http://localhost:3000
 ```
+
+## Rebuild the document
+
+Regenerate the complete Low-Level Architecture artifact bundle (`DOCUMENTS/architecture/facts.json`, all 12 SVG/PNG diagrams in `DOCUMENTS/architecture/diagrams/`, the assembled HTML/CSS source, and `DOCUMENTS/TruthGuard_Low_Level_Architecture.pdf`) from live Postgres, OpenAPI, AST code introspection, and `pytest -v` in one command (while Docker Postgres and the FastAPI backend are running):
+
+```powershell
+.\.venv\Scripts\python scripts\build_architecture_doc.py
+```
+
+Intermediate artifacts are stored in `DOCUMENTS\architecture\` alongside the rendered PDF in `DOCUMENTS\TruthGuard_Low_Level_Architecture.pdf`.
+
+## Rebuild the architecture summary
+
+Regenerate the compact 5-page A4 landscape architecture PDF (`docs/TruthGuard_Architecture_5_pages.pdf`), slide-ready full-page diagram (`docs/architecture/block_diagram.svg` and 300 DPI `docs/architecture/block_diagram.png`), and companion appendix (`docs/architecture/appendix.md`) in one command:
+
+```powershell
+.\.venv\Scripts\python scripts\build_architecture_summary.py
+```
+
+

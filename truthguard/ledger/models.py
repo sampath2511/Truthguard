@@ -16,12 +16,35 @@ from sqlalchemy import (
     ForeignKey,
     Index,
     Integer,
+    SmallInteger,
     String,
     Text,
     func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, TSVECTOR, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+# Authority tier mapping (1=highest statute/law -> 5=lowest email)
+DOC_TYPE_AUTHORITY_TIER: dict[str, int] = {
+    "statute": 1,
+    "act": 1,
+    "law": 1,
+    "policy": 2,
+    "circular": 2,
+    "amendment": 2,
+    "manual": 3,
+    "notice": 3,
+    "other": 3,
+    "faq": 4,
+    "email": 5,
+}
+
+
+def authority_tier_for_doc_type(doc_type: Optional[str]) -> int:
+    """Return the integer authority tier (1..5) for a document type."""
+    if not doc_type:
+        return 3
+    return DOC_TYPE_AUTHORITY_TIER.get(doc_type.strip().lower(), 3)
 
 
 class Base(DeclarativeBase):
@@ -50,11 +73,61 @@ class Document(Base):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
 
+    chunks: Mapped[list[DocumentChunk]] = relationship(
+        "DocumentChunk", back_populates="document", cascade="all, delete-orphan"
+    )
     claims: Mapped[list[Claim]] = relationship(
         "Claim", back_populates="document", cascade="all, delete-orphan"
     )
     rejected_claims: Mapped[list[RejectedClaim]] = relationship(
         "RejectedClaim", back_populates="document", cascade="all, delete-orphan"
+    )
+
+
+class DocumentChunk(Base):
+    """Stored structural chunk with full-text search vector and dense embedding."""
+
+    __tablename__ = "chunks"
+
+    chunk_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    doc_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("documents.doc_id", ondelete="CASCADE"),
+        nullable=False,
+    )
+    text: Mapped[str] = mapped_column(Text, nullable=False)
+    start_char: Mapped[int] = mapped_column(Integer, nullable=False)
+    end_char: Mapped[int] = mapped_column(Integer, nullable=False)
+    page: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    section_title: Mapped[Optional[str]] = mapped_column(String(512), nullable=True)
+    embedding: Mapped[Optional[list[float]]] = mapped_column(Vector(384), nullable=True)
+    tsv: Mapped[Optional[str]] = mapped_column(
+        TSVECTOR,
+        Computed(
+            "to_tsvector('english', coalesce(text, '') || ' ' || coalesce(section_title, ''))",
+            persisted=True,
+        ),
+        nullable=True,
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    document: Mapped[Document] = relationship("Document", back_populates="chunks")
+    claims: Mapped[list[Claim]] = relationship("Claim", back_populates="chunk")
+
+    __table_args__ = (
+        Index("ix_chunks_tsv_gin", "tsv", postgresql_using="gin"),
+        Index(
+            "ix_chunks_embedding_hnsw",
+            "embedding",
+            postgresql_using="hnsw",
+            postgresql_with={"m": 16, "ef_construction": 64},
+            postgresql_ops={"embedding": "vector_cosine_ops"},
+        ),
+        Index("ix_chunks_doc_id", "doc_id"),
     )
 
 
@@ -71,10 +144,30 @@ class Claim(Base):
         ForeignKey("documents.doc_id", ondelete="CASCADE"),
         nullable=False,
     )
+    chunk_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("chunks.chunk_id", ondelete="SET NULL"),
+        nullable=True,
+    )
     claim_text: Mapped[str] = mapped_column(Text, nullable=False)
     subject: Mapped[str] = mapped_column(String(512), nullable=False)
     predicate: Mapped[str] = mapped_column(String(256), nullable=False)
+    raw_attribute: Mapped[Optional[str]] = mapped_column(String(256), nullable=True)
     value: Mapped[str] = mapped_column(Text, nullable=False)
+    unit: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    scope: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    effective_from: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    effective_to: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    authority_tier: Mapped[Optional[int]] = mapped_column(SmallInteger, nullable=True)
+    status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="approved", server_default="approved"
+    )
+    review_state: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="auto_accepted",
+        server_default="auto_accepted",
+    )
     qualifiers: Mapped[dict[str, Any]] = mapped_column(
         JSONB, nullable=False, default=dict
     )
@@ -99,6 +192,14 @@ class Claim(Base):
     )
 
     document: Mapped[Document] = relationship("Document", back_populates="claims")
+    chunk: Mapped[Optional[DocumentChunk]] = relationship(
+        "DocumentChunk", back_populates="claims"
+    )
+
+    @property
+    def attribute(self) -> str:
+        """Ledger attribute alias for `predicate`."""
+        return self.predicate
 
     __table_args__ = (
         Index("ix_claims_tsv_gin", "tsv", postgresql_using="gin"),
@@ -111,6 +212,8 @@ class Claim(Base):
         ),
         Index("ix_claims_subject_predicate", "subject", "predicate"),
         Index("ix_claims_doc_id", "doc_id"),
+        Index("ix_claims_chunk_id", "chunk_id"),
+        Index("ix_claims_status", "status"),
     )
 
 
@@ -162,3 +265,46 @@ class RejectedClaim(Base):
     document: Mapped[Optional[Document]] = relationship(
         "Document", back_populates="rejected_claims"
     )
+
+
+class CriticRun(Base):
+    """Audit log of /ask Critic verification runs (never mutates ledger tables)."""
+
+    __tablename__ = "critic_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    as_of: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    asker_scope: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(32), nullable=False)
+    rounds: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    llm_calls: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    report: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    final_draft: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    __table_args__ = (Index("ix_critic_runs_created_at", "created_at"),)
+
+
+class ResolverRun(Base):
+    """Audit log of Step 5 Resolver Authority Calculus runs (never mutates ledger tables)."""
+
+    __tablename__ = "resolver_runs"
+
+    id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), primary_key=True, default=uuid.uuid4
+    )
+    question: Mapped[str] = mapped_column(Text, nullable=False)
+    as_of: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    asker_scope: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    overall_status: Mapped[str] = mapped_column(String(32), nullable=False)
+    report: Mapped[dict[str, Any]] = mapped_column(JSONB, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False
+    )
+
+    __table_args__ = (Index("ix_resolver_runs_created_at", "created_at"),)

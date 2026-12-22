@@ -1,0 +1,16 @@
+NEXORA TECHNOLOGIES PRIVATE LIMITED
+INFORMATION SECURITY POLICY
+Information Security Policy 2024 (Ref: IT/POL/2024/05)
+Issued: 1 September 2024
+Effective: 1 October 2024
+Status: Approved
+
+1. Passwords
+1.1 Passwords must be at least 12 characters long.
+1.2 Passwords must be changed every 90 days.
+
+2. Access
+2.1 Multi-factor authentication is mandatory for all employees and contractors.
+
+3. Incidents
+3.1 Any security incident must be reported to the IT Security team within 24 hours of discovery.

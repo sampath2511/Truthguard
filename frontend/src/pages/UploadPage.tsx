@@ -175,7 +175,10 @@ export function UploadPage() {
             >
               <option value="circular">circular</option>
               <option value="policy">policy</option>
+              <option value="amendment">amendment</option>
               <option value="notice">notice</option>
+              <option value="faq">faq</option>
+              <option value="email">email</option>
               <option value="other">other</option>
             </select>
           </div>

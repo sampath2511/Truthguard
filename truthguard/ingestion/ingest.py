@@ -16,12 +16,19 @@ from sqlalchemy.orm import Session
 
 from truthguard.ingestion.chunker import chunk_document
 from truthguard.ingestion.parsers import page_for_offset, parse_document
-from truthguard.ingestion.proposer import propose_claims, retry_with_feedback
+from truthguard.ingestion.proposer import LLMInfo, propose_claims, retry_with_feedback
 from truthguard.ingestion.supersession import run_supersession
 from truthguard.ingestion.verifier import Rejection, VerifiedClaim, verify_claim
 from truthguard.ledger.db import get_session
 from truthguard.ledger.embeddings import embed
-from truthguard.ledger.models import Claim, Document, RejectedClaim
+from truthguard.ledger.models import (
+    Claim,
+    Document,
+    DocumentChunk,
+    RejectedClaim,
+    authority_tier_for_doc_type,
+)
+from truthguard.retrieval.query_analysis import normalize_unit, resolve_canonical_key
 
 logger = logging.getLogger(__name__)
 
@@ -41,6 +48,7 @@ class IngestReport(BaseModel):
     needs_review: int = 0
     links_created: int = 0
     pass_rate: float = 0.0
+    llm_info: Optional[LLMInfo] = None
 
 
 def _parse_optional_date(val: Any) -> Optional[date]:
@@ -91,20 +99,46 @@ def _ingest_with_session(
     session.flush()
 
     chunks = chunk_document(parsed.text)
+    chunk_embeddings = embed([c.text for c in chunks]) if chunks else []
+    chunk_rows: list[DocumentChunk] = []
+    for chunk, c_vec in zip(chunks, chunk_embeddings):
+        c_row = DocumentChunk(
+            doc_id=doc.doc_id,
+            text=chunk.text,
+            start_char=chunk.start_char,
+            end_char=chunk.end_char,
+            page=page_for_offset(parsed.page_map, chunk.start_char),
+            section_title=chunk.section_title,
+            embedding=c_vec,
+        )
+        session.add(c_row)
+        chunk_rows.append(c_row)
+    session.flush()
+
     seen_keys: set[tuple[str, str, str, str]] = set()
-    verified_items: list[VerifiedClaim] = []
+    verified_items: list[tuple[VerifiedClaim, DocumentChunk]] = []
     proposed_count = 0
     rejected_count = 0
     needs_review_count = 0
+    last_llm_info: Optional[LLMInfo] = None
+    total_attempts = 0
+    any_fallback = False
 
-    for chunk in chunks:
+    for chunk, chunk_row in zip(chunks, chunk_rows):
+        chunk_llm_meta: dict[str, Any] = {}
         proposed = propose_claims(
             chunk.text,
             doc_meta=meta,
             client=llm_client,
             cache_dir=cache_dir,
             use_cache=use_cache,
+            llm_metadata_out=chunk_llm_meta,
         )
+        c_info: Optional[LLMInfo] = chunk_llm_meta.get("llm_info")
+        if c_info is not None:
+            total_attempts += c_info.attempts
+            any_fallback = any_fallback or c_info.fallback_used
+            last_llm_info = c_info
         proposed_count += len(proposed)
 
         for claim in proposed:
@@ -119,7 +153,7 @@ def _ingest_with_session(
                     )
 
             if isinstance(result, VerifiedClaim):
-                verified_items.append(result)
+                verified_items.append((result, chunk_row))
                 if result.needs_review:
                     needs_review_count += 1
             else:
@@ -132,17 +166,64 @@ def _ingest_with_session(
                     )
                 )
 
-    embeddings = embed([vc.claim_text for vc in verified_items]) if verified_items else []
+    embeddings = (
+        embed([vc.claim_text for vc, _ in verified_items]) if verified_items else []
+    )
+    existing_registry: dict[tuple[str, str], set[str]] = {}
+    for row_sub, row_pred, row_unit in session.execute(
+        select(Claim.subject, Claim.predicate, Claim.unit).distinct()
+    ).all():
+        key_pair = (str(row_sub), str(row_pred))
+        u_bucket = existing_registry.setdefault(key_pair, set())
+        nu = normalize_unit(row_unit)
+        if nu:
+            u_bucket.add(nu)
 
-    for vc, vec in zip(verified_items, embeddings):
+    default_tier = meta.get("authority_tier") or authority_tier_for_doc_type(doc.doc_type)
+    default_status = str(meta.get("status") or "approved")
+
+    for (vc, chunk_row), vec in zip(verified_items, embeddings):
         page_no = page_for_offset(parsed.page_map, vc.start_char)
+        raw_attribute = vc.predicate
+        canon_subject, canon_predicate, _ = resolve_canonical_key(
+            vc.subject, raw_attribute, vc.unit, existing_registry
+        )
+        reg_bucket = existing_registry.setdefault((canon_subject, canon_predicate), set())
+        nu_new = normalize_unit(vc.unit)
+        if nu_new:
+            reg_bucket.add(nu_new)
+
+        scope_val = (
+            vc.scope
+            or (
+                str(vc.qualifiers["applies_to"]).strip()
+                if vc.qualifiers.get("applies_to")
+                else None
+            )
+            or (str(meta["scope"]).strip() if meta.get("scope") else None)
+        )
+        eff_from = (
+            vc.effective_from
+            or _parse_optional_date(vc.qualifiers.get("effective_from"))
+            or doc.effective_date
+        )
+        eff_to = vc.effective_to or _parse_optional_date(vc.qualifiers.get("effective_to"))
         session.add(
             Claim(
                 doc_id=doc.doc_id,
+                chunk_id=chunk_row.chunk_id,
                 claim_text=vc.claim_text,
-                subject=vc.subject,
-                predicate=vc.predicate,
+                subject=canon_subject,
+                predicate=canon_predicate,
+                raw_attribute=raw_attribute,
                 value=vc.value,
+                unit=vc.unit,
+                scope=scope_val,
+                effective_from=eff_from,
+                effective_to=eff_to,
+                authority_tier=int(default_tier),
+                status=default_status,
+                review_state="pending" if vc.needs_review else "auto_accepted",
                 qualifiers=vc.qualifiers,
                 quote=vc.quote,
                 start_char=vc.start_char,
@@ -164,6 +245,14 @@ def _ingest_with_session(
     verified_count = len(verified_items)
     pass_rate = round(verified_count / proposed_count, 4) if proposed_count > 0 else 0.0
 
+    final_llm_info = (
+        last_llm_info.model_copy(
+            update={"attempts": total_attempts, "fallback_used": any_fallback}
+        )
+        if last_llm_info is not None
+        else None
+    )
+
     report = IngestReport(
         doc_id=str(doc.doc_id),
         title=doc.title,
@@ -175,6 +264,7 @@ def _ingest_with_session(
         needs_review=needs_review_count,
         links_created=links_created,
         pass_rate=pass_rate,
+        llm_info=final_llm_info,
     )
     logger.info("Ingested %r: %s", doc.title, report.model_dump())
     return report

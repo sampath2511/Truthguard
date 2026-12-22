@@ -1,0 +1,259 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047 648" width="1047" height="648" role="img" aria-label="TruthGuard System Architecture Block Diagram">
+<defs>
+  <style>
+    .tg-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .tg-subtitle { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 600; fill: #475569; }
+    .tg-lane-hdr { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; }
+    .tg-box-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; }
+    .tg-body { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 400; }
+    .tg-mono { font-family: "Consolas", "Courier New", monospace; font-size: 14.8px; font-weight: 400; }
+    .tg-subbox { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 700; fill: #0f766e; }
+    .tg-edge-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 700; }
+    .tg-legend { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 600; fill: #334155; }
+    .tg-footer { font-family: "Consolas", "Courier New", monospace; font-size: 14.8px; fill: #475569; }
+  </style>
+  <marker id="arrow-code" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/></marker>
+  <marker id="arrow-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#6d28d9"/></marker>
+  <marker id="arrow-model" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/></marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+  <marker id="arrow-loop" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="1047" height="648" fill="#ffffff"/>
+<text x="12" y="20" class="tg-title">TruthGuard System Architecture</text>
+<text x="1035" y="20" text-anchor="end" class="tg-subtitle">Offline Ingestion | Truth Ledger &amp; Models | Online Answering</text>
+<rect x="8" y="26" width="1031" height="200" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+<text x="18" y="43" class="tg-lane-hdr" fill="#0f766e">LANE 1: OFFLINE INGESTION</text>
+<rect x="8" y="252" width="1031" height="130" rx="8" fill="#faf5ff" stroke="#ddd6fe" stroke-width="1.4"/>
+<text x="18" y="268" class="tg-lane-hdr" fill="#5b21b6">LANE 2: STORAGE &amp; MODELS</text>
+<rect x="8" y="422" width="1031" height="196" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+<text x="18" y="438" class="tg-lane-hdr" fill="#0f766e">LANE 3: ONLINE ANSWERING</text>
+<g>
+  <rect x="16.0" y="48.0" width="196.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 16.0 69.0 L 16.0 55.0 Q 16.0 48.0 23.0 48.0 L 205.0 48.0 Q 212.0 48.0 212.0 55.0 L 212.0 69.0 Z" fill="#0f766e"/>
+  <text x="25.0" y="64.5" class="tg-box-title" fill="#ffffff">Upload API</text>
+  <text x="25.0" y="84.0" class="tg-mono" fill="#115e59">api/main.py:</text>
+  <text x="25.0" y="100.0" class="tg-mono" fill="#115e59">ingest_endpoint()</text>
+  <text x="25.0" y="116.0" class="tg-body" fill="#0f172a">Accepts PDF/DOCX/TXT.</text>
+</g>
+<g>
+  <rect x="280.0" y="48.0" width="204.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 280.0 69.0 L 280.0 55.0 Q 280.0 48.0 287.0 48.0 L 477.0 48.0 Q 484.0 48.0 484.0 55.0 L 484.0 69.0 Z" fill="#0f766e"/>
+  <text x="289.0" y="64.5" class="tg-box-title" fill="#ffffff">Parsers</text>
+  <text x="289.0" y="84.0" class="tg-mono" fill="#115e59">ingestion/parsers.py:</text>
+  <text x="289.0" y="100.0" class="tg-mono" fill="#115e59">parse_document()</text>
+  <text x="289.0" y="116.0" class="tg-body" fill="#0f172a">Extracts text + SHA-256.</text>
+</g>
+<g>
+  <rect x="552.0" y="48.0" width="204.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 552.0 69.0 L 552.0 55.0 Q 552.0 48.0 559.0 48.0 L 749.0 48.0 Q 756.0 48.0 756.0 55.0 L 756.0 69.0 Z" fill="#0f766e"/>
+  <text x="561.0" y="64.5" class="tg-box-title" fill="#ffffff">Chunker</text>
+  <text x="561.0" y="84.0" class="tg-mono" fill="#115e59">ingestion/chunker.py:</text>
+  <text x="561.0" y="100.0" class="tg-mono" fill="#115e59">chunk_document()</text>
+  <text x="561.0" y="116.0" class="tg-body" fill="#0f172a">Splits 300-900c spans.</text>
+</g>
+<g>
+  <rect x="822.0" y="48.0" width="209.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 822.0 69.0 L 822.0 55.0 Q 822.0 48.0 829.0 48.0 L 1024.0 48.0 Q 1031.0 48.0 1031.0 55.0 L 1031.0 69.0 Z" fill="#0f766e"/>
+  <text x="831.0" y="64.5" class="tg-box-title" fill="#ffffff">Proposer</text>
+  <text x="831.0" y="84.0" class="tg-mono" fill="#115e59">ingestion/proposer.py:</text>
+  <text x="831.0" y="100.0" class="tg-mono" fill="#115e59">propose_claims()</text>
+  <text x="831.0" y="116.0" class="tg-body" fill="#0f172a">Proposes JSON claims.</text>
+</g>
+<g>
+  <rect x="16.0" y="144.0" width="228.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 16.0 165.0 L 16.0 151.0 Q 16.0 144.0 23.0 144.0 L 237.0 144.0 Q 244.0 144.0 244.0 151.0 L 244.0 165.0 Z" fill="#0f766e"/>
+  <text x="25.0" y="160.5" class="tg-box-title" fill="#ffffff">Supersession</text>
+  <text x="25.0" y="180.0" class="tg-mono" fill="#115e59">ingestion/supersession.py:</text>
+  <text x="25.0" y="196.0" class="tg-mono" fill="#115e59">run_supersession()</text>
+  <text x="25.0" y="212.0" class="tg-body" fill="#0f172a">Links overrides &amp; conflicts.</text>
+</g>
+<g>
+  <rect x="300.0" y="144.0" width="318.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 300.0 165.0 L 300.0 151.0 Q 300.0 144.0 307.0 144.0 L 611.0 144.0 Q 618.0 144.0 618.0 151.0 L 618.0 165.0 Z" fill="#0f766e"/>
+  <text x="309.0" y="160.5" class="tg-box-title" fill="#ffffff">Embedder &amp; Key Merge</text>
+  <text x="309.0" y="180.0" class="tg-mono" fill="#115e59">ledger/embeddings.py: embed</text>
+  <text x="309.0" y="196.0" class="tg-mono" fill="#115e59">query_analysis: resolve_canonical_key</text>
+  <text x="309.0" y="212.0" class="tg-body" fill="#0f172a">Embeds 384d; merges keys (&gt;=0.85).</text>
+</g>
+<g>
+  <rect x="688.0" y="144.0" width="208.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 688.0 165.0 L 688.0 151.0 Q 688.0 144.0 695.0 144.0 L 889.0 144.0 Q 896.0 144.0 896.0 151.0 L 896.0 165.0 Z" fill="#0f766e"/>
+  <text x="697.0" y="160.5" class="tg-box-title" fill="#ffffff">Verifier</text>
+  <text x="697.0" y="180.0" class="tg-mono" fill="#115e59">ingestion/verifier.py:</text>
+  <text x="697.0" y="196.0" class="tg-mono" fill="#115e59">verify_claim()</text>
+  <text x="697.0" y="212.0" class="tg-body" fill="#0f172a">Verifies quote, value, dates.</text>
+</g>
+<g>
+  <rect x="16.0" y="273.0" width="366.0" height="105.0" rx="7" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+  <path d="M 16.0 294.0 L 16.0 280.0 Q 16.0 273.0 23.0 273.0 L 375.0 273.0 Q 382.0 273.0 382.0 280.0 L 382.0 294.0 Z" fill="#6d28d9"/>
+  <text x="25.0" y="289.5" class="tg-box-title" fill="#ffffff">Postgres Truth Ledger (pgvector)</text>
+  <text x="25.0" y="310.0" class="tg-body" fill="#1e1b4b">Stores claims, 384d HNSW, GIN &amp; audits:</text>
+  <text x="25.0" y="329.0" class="tg-mono" fill="#5b21b6">documents</text>
+  <text x="25.0" y="347.0" class="tg-mono" fill="#5b21b6">chunks</text>
+  <text x="25.0" y="365.0" class="tg-mono" fill="#5b21b6">claims</text>
+  <text x="112.0" y="329.0" class="tg-mono" fill="#5b21b6">supersession_links</text>
+  <text x="112.0" y="347.0" class="tg-mono" fill="#5b21b6">rejected_claims</text>
+  <text x="112.0" y="365.0" class="tg-mono" fill="#5b21b6">alembic_version</text>
+  <text x="268.0" y="329.0" class="tg-mono" fill="#5b21b6">critic_runs</text>
+  <text x="268.0" y="347.0" class="tg-mono" fill="#5b21b6">resolver_runs</text>
+</g>
+<g>
+  <rect x="392.0" y="273.0" width="194.0" height="105.0" rx="7" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/>
+  <path d="M 392.0 294.0 L 392.0 280.0 Q 392.0 273.0 399.0 273.0 L 579.0 273.0 Q 586.0 273.0 586.0 280.0 L 586.0 294.0 Z" fill="#334155"/>
+  <text x="401.0" y="289.5" class="tg-box-title" fill="#ffffff">Local CPU Models</text>
+  <text x="401.0" y="310.0" class="tg-mono" fill="#334155">embeddings.py: embed</text>
+  <text x="401.0" y="327.0" class="tg-mono" fill="#334155">nli_check.py</text>
+  <text x="401.0" y="344.0" class="tg-body" fill="#0f172a">Embeds BGE-Small (384d);</text>
+  <text x="401.0" y="361.0" class="tg-body" fill="#0f172a">Scores NLI DeBERTa-v3.</text>
+</g>
+<g>
+  <rect x="594.0" y="273.0" width="174.0" height="105.0" rx="7" fill="#fafafa" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6,4"/>
+  <path d="M 594.0 294.0 L 594.0 280.0 Q 594.0 273.0 601.0 273.0 L 761.0 273.0 Q 768.0 273.0 768.0 280.0 L 768.0 294.0 Z" fill="#64748b"/>
+  <text x="603.0" y="289.5" class="tg-box-title" fill="#ffffff">Not Implemented</text>
+  <text x="603.0" y="310.0" class="tg-body" fill="#334155">Not implemented:</text>
+  <text x="603.0" y="327.0" class="tg-body" fill="#334155">Omits API Auth/RBAC,</text>
+  <text x="603.0" y="344.0" class="tg-body" fill="#334155">Omits /llm/status UI,</text>
+  <text x="603.0" y="361.0" class="tg-body" fill="#334155">Omits async job queue.</text>
+</g>
+<g>
+  <rect x="776.0" y="273.0" width="255.0" height="105.0" rx="7" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/>
+  <path d="M 776.0 294.0 L 776.0 280.0 Q 776.0 273.0 783.0 273.0 L 1024.0 273.0 Q 1031.0 273.0 1031.0 280.0 L 1031.0 294.0 Z" fill="#334155"/>
+  <text x="785.0" y="289.5" class="tg-box-title" fill="#ffffff">LLM Provider Chain</text>
+  <text x="785.0" y="308.0" class="tg-mono" fill="#334155">llm_provider.py:</text>
+  <text x="785.0" y="323.5" class="tg-mono" fill="#334155">execute_llm_with_fallback()</text>
+  <text x="785.0" y="339.0" class="tg-body" fill="#0f172a">Proposes only (0 ledger writes).</text>
+  <text x="785.0" y="354.5" class="tg-body" fill="#0f172a">Routes Gemini -&gt; OpenRouter -&gt;</text>
+  <text x="785.0" y="370.0" class="tg-body" fill="#0f172a">Anthropic.</text>
+</g>
+<g>
+  <rect x="16.0" y="443.0" width="244.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 16.0 464.0 L 16.0 450.0 Q 16.0 443.0 23.0 443.0 L 253.0 443.0 Q 260.0 443.0 260.0 450.0 L 260.0 464.0 Z" fill="#0f766e"/>
+  <text x="25.0" y="459.5" class="tg-box-title" fill="#ffffff">Question &amp; /ask</text>
+  <text x="25.0" y="479.0" class="tg-mono" fill="#115e59">api/main.py: ask_endpoint</text>
+  <text x="25.0" y="495.0" class="tg-body" fill="#0f172a">Accepts question, as_of, scope;</text>
+  <text x="25.0" y="511.0" class="tg-body" fill="#0f172a">Persists critic &amp; resolver runs.</text>
+</g>
+<g>
+  <rect x="336.0" y="443.0" width="282.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 336.0 464.0 L 336.0 450.0 Q 336.0 443.0 343.0 443.0 L 611.0 443.0 Q 618.0 443.0 618.0 450.0 L 618.0 464.0 Z" fill="#0f766e"/>
+  <text x="345.0" y="459.5" class="tg-box-title" fill="#ffffff">Retriever</text>
+  <text x="345.0" y="479.0" class="tg-mono" fill="#115e59">retrieval/retriever.py: retrieve</text>
+  <text x="345.0" y="495.0" class="tg-body" fill="#0f172a">Maps keys (sim&gt;=0.76);</text>
+  <text x="345.0" y="511.0" class="tg-body" fill="#0f172a">Runs Hybrid RRF (k=60) + pull.</text>
+</g>
+<g>
+  <rect x="710.0" y="443.0" width="321.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 710.0 464.0 L 710.0 450.0 Q 710.0 443.0 717.0 443.0 L 1024.0 443.0 Q 1031.0 443.0 1031.0 450.0 L 1031.0 464.0 Z" fill="#0f766e"/>
+  <text x="719.0" y="459.5" class="tg-box-title" fill="#ffffff">Synthesizer</text>
+  <text x="719.0" y="479.0" class="tg-mono" fill="#115e59">synthesis/synthesizer.py: synthesize</text>
+  <text x="719.0" y="495.0" class="tg-body" fill="#0f172a">Drafts [S1..S20] claims JSON;</text>
+  <text x="719.0" y="511.0" class="tg-body" fill="#0f172a">Preserves conflicts (no winner).</text>
+</g>
+<g>
+  <rect x="16.0" y="541.0" width="254.0" height="75.0" rx="7" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/>
+  <path d="M 16.0 562.0 L 16.0 548.0 Q 16.0 541.0 23.0 541.0 L 263.0 541.0 Q 270.0 541.0 270.0 548.0 L 270.0 562.0 Z" fill="#334155"/>
+  <text x="25.0" y="557.5" class="tg-box-title" fill="#ffffff">Response UI (React)</text>
+  <text x="25.0" y="577.0" class="tg-mono" fill="#334155">SearchPage / ResolutionPanel /</text>
+  <text x="25.0" y="593.0" class="tg-mono" fill="#334155">CriticReviewPanel</text>
+  <text x="25.0" y="609.0" class="tg-body" fill="#0f172a">Displays winner, trail &amp; findings.</text>
+</g>
+<g>
+  <rect x="344.0" y="541.0" width="254.0" height="75.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 344.0 562.0 L 344.0 548.0 Q 344.0 541.0 351.0 541.0 L 591.0 541.0 Q 598.0 541.0 598.0 548.0 L 598.0 562.0 Z" fill="#0f766e"/>
+  <text x="353.0" y="557.5" class="tg-box-title" fill="#ffffff">Resolver (Authority)</text>
+  <text x="353.0" y="577.0" class="tg-mono" fill="#115e59">resolver/resolver.py: resolve</text>
+  <text x="353.0" y="593.0" class="tg-body" fill="#0f172a">Applies Steps 1-8 rules (0 LLM);</text>
+  <text x="353.0" y="609.0" class="tg-body" fill="#0f172a">Picks winner or NEEDS_REVIEW.</text>
+</g>
+<g>
+  <rect x="672.0" y="541.0" width="359.0" height="75.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 672.0 562.0 L 672.0 548.0 Q 672.0 541.0 679.0 541.0 L 1024.0 541.0 Q 1031.0 541.0 1031.0 548.0 L 1031.0 562.0 Z" fill="#0f766e"/>
+  <text x="681.0" y="557.5" class="tg-box-title" fill="#ffffff">Red-Team Critic (Audits 5 checks)</text>
+  <text x="681.0" y="577.0" class="tg-mono" fill="#115e59">critic/critic.py: critique, critic/loop.py</text>
+  <rect x="682.0" y="585.0" width="56.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="710.0" y="602.0" text-anchor="middle" class="tg-subbox">1.Pull</text>
+  <rect x="748.5" y="585.0" width="52.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="774.5" y="602.0" text-anchor="middle" class="tg-subbox">2.NLI</text>
+  <rect x="811.0" y="585.0" width="58.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="840.0" y="602.0" text-anchor="middle" class="tg-subbox">3.Num</text>
+  <rect x="879.5" y="585.0" width="56.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="907.5" y="602.0" text-anchor="middle" class="tg-subbox">4.Cite</text>
+  <rect x="946.0" y="585.0" width="76.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="984.0" y="602.0" text-anchor="middle" class="tg-subbox">5.Unsupp</text>
+</g>
+<path d="M 212 85 L 280 85" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="219.0" y="76.5" width="54.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="246.0" y="90.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Upload</text>
+<path d="M 484 85 L 552 85" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="498.0" y="76.5" width="40.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="518.0" y="90.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Text</text>
+<path d="M 756 85 L 822 85" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="764.0" y="76.5" width="50.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="789.0" y="90.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Spans</text>
+<path d="M 926 122 L 926 181 L 896 181" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="904.0" y="144.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="926.0" y="158.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">JSON</text>
+<path d="M 688 181 L 618 181" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="627.0" y="172.5" width="52.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="653.0" y="186.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Claims</text>
+<path d="M 300 181 L 244 181" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="246.0" y="172.5" width="52.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="272.0" y="186.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Claims</text>
+<path d="M 994 122 L 994 273" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-model)"/>
+<rect x="972.0" y="231.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="994.0" y="245.0" text-anchor="middle" class="tg-edge-label" fill="#475569">JSON</text>
+<path d="M 490 218 L 490 273" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-model)"/>
+<rect x="462.0" y="231.5" width="56.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="490.0" y="245.0" text-anchor="middle" class="tg-edge-label" fill="#475569">Vectors</text>
+<path d="M 342 218 L 342 273" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="320.0" y="231.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="342.0" y="245.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Rows</text>
+<path d="M 132 218 L 132 273" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="110.0" y="231.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="132.0" y="245.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Rows</text>
+<path d="M 260 480 L 336 480" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="286.0" y="471.5" width="46.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="309.0" y="485.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Query</text>
+<path d="M 618 480 L 710 480" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="626.0" y="471.5" width="64.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="658.0" y="485.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Evidence</text>
+<path d="M 744 517 L 744 541" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="723.0" y="520.5" width="42.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="744.0" y="534.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Draft</text>
+<path d="M 918 541 Q 948 529 918 517" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-loop)"/>
+<rect x="815.0" y="520.5" width="206.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="918.0" y="534.0" text-anchor="middle" class="tg-edge-label" fill="#b45309">Revises if ERROR (&lt;=2 rounds)</text>
+<path d="M 672 579 L 598 579" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="604.0" y="570.5" width="62.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="635.0" y="584.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Checked</text>
+<path d="M 344 579 L 270 579" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="275.0" y="570.5" width="64.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="307.0" y="584.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Resolved</text>
+<path d="M 698 541 L 698 414 L 316 414 L 316 378" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="403.0" y="403.5" width="62.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="434.0" y="417.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Findings</text>
+<path d="M 358 378 L 358 443" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="336.0" y="386.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="358.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Rows</text>
+<path d="M 514 378 L 514 443" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-model)"/>
+<rect x="486.0" y="386.5" width="56.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="514.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#475569">Vectors</text>
+<path d="M 898 378 L 898 443" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-model)"/>
+<rect x="876.0" y="386.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="898.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#475569">JSON</text>
+<path d="M 274 378 L 274 555 L 344 555" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="252.0" y="386.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="274.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Rows</text>
+<path d="M 564 378 L 564 394 L 626 394 L 626 555 L 672 555" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-model)"/>
+<rect x="584.0" y="386.5" width="36.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="602.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#475569">NLI</text>
+<rect x="16" y="625" width="18" height="14" rx="3" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="40" y="637.5" class="tg-legend">Code / Pipeline</text>
+<rect x="156" y="625" width="18" height="14" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="180" y="637.5" class="tg-legend">Postgres Ledger</text>
+<rect x="302" y="625" width="18" height="14" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<text x="326" y="637.5" class="tg-legend">LLM / CPU / UI</text>
+<rect x="444" y="625" width="18" height="14" rx="3" fill="#fafafa" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>
+<text x="468" y="637.5" class="tg-legend">Not Built</text>
+<text x="1035" y="637.5" text-anchor="end" class="tg-footer">Git a33c1416bb (2026-12-07) | Built 2026-12-22</text>
+</svg>

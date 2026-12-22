@@ -1,0 +1,143 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 680" width="1180" height="680" role="img" aria-label="10. Shared LLM Provider, Resilience &amp; Fallback Layer">
+<defs>
+  <style>
+    .tg-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+    .tg-sub { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; fill: #475569; }
+    .tg-box-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px; font-weight: 700; }
+    .tg-box-line { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; }
+    .tg-mono { font-family: "Consolas", "Courier New", monospace; font-size: 11.2px; }
+    .tg-edge-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 11.8px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round; }
+    .tg-badge { font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700; }
+  </style>
+  <marker id="arrow-code" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/></marker>
+  <marker id="arrow-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#6d28d9"/></marker>
+  <marker id="arrow-ui" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/></marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+</defs>
+<rect x="0" y="0" width="1180" height="680" fill="#ffffff" rx="6"/>
+<text x="24" y="34" class="tg-title">10. Shared LLM Provider, Resilience &amp; Fallback Layer</text>
+<text x="24" y="54" class="tg-sub">truthguard/llm_provider.py: Used identically by Ingestion Proposer, Synthesizer, Critic LLM steps, and optional Key Mapping</text>
+<g>
+  <rect x="26.0" y="88.0" width="332.0" height="135.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 26.0 116.0 L 26.0 96.0 Q 26.0 88.0 34.0 88.0 L 350.0 88.0 Q 358.0 88.0 358.0 96.0 L 358.0 116.0 Z" fill="#0f766e"/>
+  <text x="37.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">All Callers (Single Entry)</text>
+  <rect x="269.8" y="93.0" width="80.2" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="309.9" y="105.0" text-anchor="middle" class="tg-badge" fill="#0f766e">No 2nd Path</text>
+  <text x="37.0" y="134.0" class="tg-box-line" fill="#0f172a">- ingestion/proposer.py: propose_claims()</text>
+  <text x="37.0" y="149.8" class="tg-box-line" fill="#0f172a">- synthesis/synthesizer.py: synthesize()</text>
+  <text x="37.0" y="165.6" class="tg-box-line" fill="#0f172a">- critic/checks/ledger_pull_check.py</text>
+  <text x="37.0" y="181.4" class="tg-box-line" fill="#0f172a">- critic/checks/nli_check.py (judge)</text>
+  <text x="37.0" y="197.2" class="tg-box-line" fill="#0f172a">- retrieval/query_analysis.py (optional)</text>
+</g>
+<g>
+  <rect x="418.0" y="88.0" width="348.0" height="135.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 418.0 116.0 L 418.0 96.0 Q 418.0 88.0 426.0 88.0 L 758.0 88.0 Q 766.0 88.0 766.0 96.0 L 766.0 116.0 Z" fill="#0f766e"/>
+  <text x="429.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Chain &amp; Startup Catalog</text>
+  <rect x="702.6" y="93.0" width="55.4" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="730.3" y="105.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Startup</text>
+  <text x="429.0" y="134.0" class="tg-box-line" fill="#0f172a">resolve_provider_chain():</text>
+  <text x="429.0" y="149.8" class="tg-box-line" fill="#0f172a">  LLM_PROVIDER_CHAIN -&gt; else LLM_PROVIDER</text>
+  <text x="429.0" y="165.6" class="tg-box-line" fill="#0f172a">  -&gt; default gemini,openrouter (+anthropic)</text>
+  <text x="429.0" y="181.4" class="tg-box-line" fill="#0f172a">Startup verifies Gemini &amp; OpenRouter catalogs;</text>
+  <text x="429.0" y="197.2" class="tg-box-line" fill="#0f172a">blocks '-vl' / image models; checks ':free'</text>
+</g>
+<g>
+  <rect x="826.0" y="88.0" width="328.0" height="135.0" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+  <path d="M 826.0 116.0 L 826.0 96.0 Q 826.0 88.0 834.0 88.0 L 1146.0 88.0 Q 1154.0 88.0 1154.0 96.0 L 1154.0 116.0 Z" fill="#334155"/>
+  <text x="837.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Ordered Candidates</text>
+  <rect x="1047.2" y="93.0" width="98.8" height="18" rx="4" fill="#e2e8f0"/>
+  <text x="1096.6" y="105.0" text-anchor="middle" class="tg-badge" fill="#334155">Priority Order</text>
+  <text x="837.0" y="134.0" class="tg-box-line" fill="#0f172a">1. Gemini primary (gemini-3.5-flash-lite)</text>
+  <text x="837.0" y="149.8" class="tg-box-line" fill="#0f172a">2. GEMINI_FALLBACK_MODEL (if set)</text>
+  <text x="837.0" y="165.6" class="tg-box-line" fill="#0f172a">3. OpenRouter text-only slugs (if allow free)</text>
+  <text x="837.0" y="181.4" class="tg-box-line" fill="#0f172a">4. Anthropic Claude (only if real key)</text>
+</g>
+<g>
+  <rect x="26.0" y="290.0" width="342.0" height="165.0" rx="8" fill="#fafafa" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <path d="M 26.0 318.0 L 26.0 298.0 Q 26.0 290.0 34.0 290.0 L 360.0 290.0 Q 368.0 290.0 368.0 298.0 L 368.0 318.0 Z" fill="#64748b" stroke-dasharray="6,4"/>
+  <text x="37.0" y="309.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Per-Model State Checks</text>
+  <rect x="304.6" y="295.0" width="55.4" height="18" rx="4" fill="#f1f5f9"/>
+  <text x="332.3" y="307.0" text-anchor="middle" class="tg-badge" fill="#475569">Circuit</text>
+  <text x="37.0" y="336.0" class="tg-box-line" fill="#334155">1) PERMANENTLY_DISABLED set?</text>
+  <text x="37.0" y="350.4" class="tg-box-line" fill="#334155">   (400, 401, 403, 404 or unknown catalog)</text>
+  <text x="37.0" y="364.8" class="tg-box-line" fill="#334155">   -&gt; Skip immediately for process lifetime</text>
+  <text x="37.0" y="379.2" class="tg-box-line" fill="#334155">2) CIRCUIT_REGISTRY.is_open(provider, model)?</text>
+  <text x="37.0" y="393.6" class="tg-box-line" fill="#334155">   (Thread-safe lock, TTL = 60s default)</text>
+  <text x="37.0" y="408.0" class="tg-box-line" fill="#334155">   -&gt; Skip immediately to next model!</text>
+</g>
+<g>
+  <rect x="428.0" y="290.0" width="342.0" height="165.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 428.0 318.0 L 428.0 298.0 Q 428.0 290.0 436.0 290.0 L 762.0 290.0 Q 770.0 290.0 770.0 298.0 L 770.0 318.0 Z" fill="#0f766e"/>
+  <text x="439.0" y="309.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Transient Retry Loop</text>
+  <rect x="706.6" y="295.0" width="55.4" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="734.3" y="307.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Backoff</text>
+  <text x="439.0" y="336.0" class="tg-box-line" fill="#0f172a">Calls adapter (timeout = 60s default, &lt;=3 tries)</text>
+  <text x="439.0" y="350.4" class="tg-box-line" fill="#0f172a">429/500/502/503/504/Timeout/Network:</text>
+  <text x="439.0" y="364.8" class="tg-box-line" fill="#0f172a">  delay = min(30s, Retry-After or 2s*2^att)</text>
+  <text x="439.0" y="379.2" class="tg-box-line" fill="#0f172a">  + random uniform jitter [0, 0.25*delay]</text>
+  <text x="439.0" y="393.6" class="tg-box-line" fill="#0f172a">Permanent 400/401/403/404 -&gt; mark disabled</text>
+  <text x="439.0" y="408.0" class="tg-box-line" fill="#0f172a">Exhausted retries -&gt; open 60s circuit</text>
+</g>
+<g>
+  <rect x="830.0" y="290.0" width="324.0" height="165.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 830.0 318.0 L 830.0 298.0 Q 830.0 290.0 838.0 290.0 L 1146.0 290.0 Q 1154.0 290.0 1154.0 298.0 L 1154.0 318.0 Z" fill="#0f766e"/>
+  <text x="841.0" y="309.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">JSON Parse &amp; Repair</text>
+  <rect x="1059.6" y="295.0" width="86.4" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="1102.8" y="307.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Schema Guard</text>
+  <text x="841.0" y="336.0" class="tg-box-line" fill="#0f172a">extract_json_text(raw):</text>
+  <text x="841.0" y="350.4" class="tg-box-line" fill="#0f172a">  1. Strip &lt;think&gt;...&lt;/think&gt;</text>
+  <text x="841.0" y="364.8" class="tg-box-line" fill="#0f172a">  2. Strip ```json fences</text>
+  <text x="841.0" y="379.2" class="tg-box-line" fill="#0f172a">  3. Slice outermost {...} / [...]</text>
+  <text x="841.0" y="393.6" class="tg-box-line" fill="#0f172a">Validate fn -&gt; on failure &lt;=1 repair</text>
+  <text x="841.0" y="408.0" class="tg-box-line" fill="#0f172a">prompt per model; failure falls back</text>
+</g>
+<g>
+  <rect x="180.0" y="515.0" width="385.0" height="95.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 180.0 543.0 L 180.0 523.0 Q 180.0 515.0 188.0 515.0 L 557.0 515.0 Q 565.0 515.0 565.0 523.0 L 565.0 543.0 Z" fill="#0f766e"/>
+  <text x="191.0" y="534.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Success -&gt; ExecutionResult</text>
+  <rect x="452.0" y="520.0" width="105.0" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="504.5" y="532.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Verified Result</text>
+  <text x="191.0" y="561.0" class="tg-box-line" fill="#0f172a">Resets circuit breaker; updates last_success_at.</text>
+  <text x="191.0" y="576.8" class="tg-box-line" fill="#0f172a">Cache keys isolate (provider, model, version, prompt).</text>
+</g>
+<g>
+  <rect x="640.0" y="515.0" width="435.0" height="95.0" rx="8" fill="#fafafa" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <path d="M 640.0 543.0 L 640.0 523.0 Q 640.0 515.0 648.0 515.0 L 1067.0 515.0 Q 1075.0 515.0 1075.0 523.0 L 1075.0 543.0 Z" fill="#64748b" stroke-dasharray="6,4"/>
+  <text x="651.0" y="534.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Exhausted -&gt; ProviderUnavailable</text>
+  <rect x="1005.4" y="520.0" width="61.6" height="18" rx="4" fill="#f1f5f9"/>
+  <text x="1036.2" y="532.0" text-anchor="middle" class="tg-badge" fill="#475569">HTTP 503</text>
+  <text x="651.0" y="561.0" class="tg-box-line" fill="#334155">POST /ask, /synthesize, /ingest return HTTP 503:</text>
+  <text x="651.0" y="576.8" class="tg-box-line" fill="#334155">  'The AI provider is busy. Please try again in a minute.'</text>
+  <text x="651.0" y="592.6" class="tg-box-line" fill="#334155">Critic optional LLM steps degrade to code-only + WARNING.</text>
+</g>
+<path d="M 358.0 155.0 L 418.0 155.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="362.4" y="134.5" width="51.3" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="388.0" y="146.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">call()</text>
+<path d="M 766.0 155.0 L 826.0 155.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="770.4" y="134.5" width="51.3" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="796.0" y="146.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Select</text>
+<path d="M 990.0 223.0 L 197.0 290.0" fill="none" stroke="#475569" stroke-width="1.9" marker-end="url(#arrow-ui)"/>
+<rect x="581.3" y="233.7" width="103.7" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="633.1" y="245.2" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#475569">Next Candidate</text>
+<path d="M 368.0 372.0 L 428.0 372.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="375.6" y="351.5" width="44.8" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="398.0" y="363.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Ready</text>
+<path d="M 770.0 372.0 L 830.0 372.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="780.9" y="351.5" width="38.2" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="800.0" y="363.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Text</text>
+<path d="M 992.0 455.0 L 372.0 515.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="779.6" y="452.3" width="77.5" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="818.4" y="463.8" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Valid JSON</text>
+<path d="M 695.0 455.0 L 855.0 515.0" fill="none" stroke="#64748b" stroke-width="1.9" stroke-dasharray="6,4" marker-end="url(#arrow-dashed)"/>
+<rect x="801.1" y="474.5" width="103.7" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="853.0" y="486.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#64748b">No Models Left</text>
+<line x1="20" y1="637" x2="1160" y2="637" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="24" y="648" width="18" height="14" rx="3" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="49" y="659" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Code / Verification Logic</text>
+<rect x="274" y="648" width="18" height="14" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="299" y="659" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Database / Postgres + pgvector</text>
+<rect x="524" y="648" width="18" height="14" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<text x="549" y="659" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">UI / LLM Provider / ML Model</text>
+<rect x="774" y="648" width="18" height="14" rx="3" fill="#fafafa" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>
+<text x="799" y="659" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Optional / Conditional / Planned</text>
+</svg>

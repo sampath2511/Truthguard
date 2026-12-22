@@ -28,7 +28,8 @@ _MONTH_DATE_RE = re.compile(
 _NUMBER_RE = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?%?")
 _AND_OR_RE = re.compile(r"\band/or\b", re.IGNORECASE)
 _DATE_QUALIFIER_KEY_RE = re.compile(
-    r"(?:date|since|until|from|to|effective|deadline|expiry|valid)", re.IGNORECASE
+    r"^(?:effective_from|effective_to|valid_from|valid_to|from_date|to_date|from|to|.*(?:date|since|until|expiry).*)$",
+    re.IGNORECASE,
 )
 
 
@@ -58,6 +59,10 @@ class VerifiedClaim:
     section_title: Optional[str]
     qualifiers: dict[str, Any] = field(default_factory=dict)
     supersedes_hint: Optional[str] = None
+    unit: Optional[str] = None
+    scope: Optional[str] = None
+    effective_from: Optional[date] = None
+    effective_to: Optional[date] = None
     needs_review: bool = False
     verified: bool = True
 
@@ -260,6 +265,24 @@ def _is_compound_claim(claim_text: str, value: str) -> bool:
     return False
 
 
+def _parse_optional_claim_date(val: Any) -> Optional[date]:
+    """Parse an optional claim date without rejecting if absent or unparseable."""
+    if val is None or val == "":
+        return None
+    if isinstance(val, date):
+        return val
+    parsed = dateparser.parse(str(val))
+    return parsed.date() if parsed is not None else None
+
+
+def _clean_optional_str(val: Any) -> Optional[str]:
+    """Normalize optional metadata string fields."""
+    if val is None:
+        return None
+    s = str(val).strip()
+    return s or None
+
+
 def _claim_to_dict(claim: ClaimLike) -> dict[str, Any]:
     """Convert a ClaimLike object to a plain dict for Rejection audit storage."""
     if hasattr(claim, "model_dump"):
@@ -373,6 +396,10 @@ def verify_claim(
         section_title=chunk.section_title,
         qualifiers=norm_qualifiers,
         supersedes_hint=claim.supersedes_hint,
+        unit=_clean_optional_str(getattr(claim, "unit", None)),
+        scope=_clean_optional_str(getattr(claim, "scope", None)),
+        effective_from=_parse_optional_claim_date(getattr(claim, "effective_from", None)),
+        effective_to=_parse_optional_claim_date(getattr(claim, "effective_to", None)),
         needs_review=needs_review,
         verified=True,
     )

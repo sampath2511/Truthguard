@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>TruthGuard Low-Level Architecture (5-Page Summary)</title>
+  <style>/* TruthGuard 5-Page Low-Level Architecture Summary — Strict A4 Landscape Print Stylesheet */
+
+@page {
+  size: A4 landscape;
+  margin: 8mm 10mm 11mm 10mm;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  font-family: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  font-size: 8.8pt;
+  line-height: 1.3;
+  color: #0f172a;
+  background: #ffffff;
+}
+
+section.page {
+  width: 277mm;
+  height: 186mm;
+  max-height: 186mm;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  break-after: page;
+  page-break-after: always;
+}
+
+section.page.last-page {
+  break-after: auto;
+  page-break-after: auto;
+}
+
+.page-hdr {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8pt;
+  border-bottom: 1.6pt solid #0f766e;
+  padding-bottom: 2.5pt;
+  margin-bottom: 5pt;
+}
+
+.page-hdr h1 {
+  font-size: 13pt;
+  font-weight: 800;
+  margin: 0;
+  color: #0f172a;
+}
+
+.page-hdr .hdr-meta {
+  font-size: 8.5pt;
+  color: #475569;
+  font-weight: 600;
+}
+
+h2 {
+  font-size: 9.8pt;
+  font-weight: 700;
+  color: #0f766e;
+  margin: 4pt 0 3pt 0;
+}
+
+p {
+  margin: 0 0 3.5pt 0;
+}
+
+.mono {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 8pt;
+}
+
+code {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 8pt;
+  background: #f1f5f9;
+  color: #0f172a;
+  padding: 0 2pt;
+  border-radius: 2pt;
+}
+
+.cite {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 7.8pt;
+  color: #0f766e;
+  background: #ecfeff;
+  border: 0.4pt solid #99f6e4;
+  padding: 0 2.5pt;
+  border-radius: 2pt;
+}
+
+/* Full-page diagram container */
+.diagram-full {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diagram-full svg {
+  width: 100%;
+  height: auto;
+  max-height: 174mm;
+  display: block;
+}
+
+.erd-wrap svg {
+  width: 100%;
+  height: auto;
+  max-height: 114mm;
+  display: block;
+  border: 0.6pt solid #ddd6fe;
+  border-radius: 3pt;
+  background: #ffffff;
+}
+
+/* Grids */
+.grid-2col {
+  display: flex;
+  gap: 6mm;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+}
+
+.col-48 {
+  width: 48%;
+  display: flex;
+  flex-direction: column;
+}
+
+.col-52 {
+  width: 52%;
+  display: flex;
+  flex-direction: column;
+}
+
+.col-49 {
+  width: 49%;
+  display: flex;
+  flex-direction: column;
+}
+
+.col-51 {
+  width: 51%;
+  display: flex;
+  flex-direction: column;
+}
+
+.grid-2x2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 4.5mm 6mm;
+  width: 100%;
+  flex: 1;
+}
+
+/* Strict >= 8.5pt Table Rule */
+table.s-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 8.5pt;
+  line-height: 1.22;
+  margin: 0 0 4pt 0;
+}
+
+table.s-table th {
+  background: #0f172a;
+  color: #ffffff;
+  font-weight: 700;
+  text-align: left;
+  padding: 2.3pt 3.5pt;
+  border: 0.5pt solid #334155;
+  font-size: 8.5pt;
+}
+
+table.s-table.db th {
+  background: #5b21b6;
+  border-color: #6d28d9;
+}
+
+table.s-table td {
+  padding: 2pt 3.5pt;
+  border: 0.5pt solid #cbd5e1;
+  vertical-align: top;
+  font-size: 8.5pt;
+  overflow-wrap: break-word;
+  word-break: normal;
+}
+
+table.s-table tbody tr:nth-child(even) {
+  background: #f8fafc;
+}
+
+/* Compact boxes */
+.box {
+  border: 0.6pt solid #cbd5e1;
+  border-left: 3pt solid #0f766e;
+  background: #f8fafc;
+  padding: 3.5pt 5pt;
+  border-radius: 3pt;
+  margin-bottom: 4pt;
+}
+
+.box-amber {
+  border-left-color: #d97706;
+  background: #fffbeb;
+}
+
+.box-title {
+  font-weight: 700;
+  font-size: 8.8pt;
+  color: #0f172a;
+  margin-bottom: 2pt;
+}
+
+.steps-list {
+  margin: 0 0 4pt 0;
+  padding-left: 13pt;
+  font-size: 8.6pt;
+  line-height: 1.26;
+}
+
+.steps-list li {
+  margin-bottom: 2.5pt;
+}
+
+pre.cmd-block {
+  font-family: "Consolas", "Courier New", monospace;
+  font-size: 8pt;
+  line-height: 1.24;
+  background: #f1f5f9;
+  border: 0.5pt solid #cbd5e1;
+  border-left: 2.5pt solid #0f766e;
+  padding: 3pt 5pt;
+  margin: 2pt 0 4pt 0;
+  white-space: pre-wrap;
+}
+
+.pill {
+  display: inline-block;
+  padding: 0.5pt 3.5pt;
+  border-radius: 2pt;
+  font-size: 7.8pt;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill-teal {
+  background: #ccfbf1;
+  color: #0f766e;
+}
+
+.pill-purple {
+  background: #ede9fe;
+  color: #6d28d9;
+}
+
+.pill-gray {
+  background: #e2e8f0;
+  color: #334155;
+}
+
+.pill-red {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.pill-amber {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.muted {
+  color: #64748b;
+  font-size: 8.2pt;
+}
+</style>
+</head>
+<body>
+
+  <section id="page-1" class="page">
+    <div class="page-hdr">
+      <h1>1. TruthGuard System Architecture Block Diagram</h1>
+      <span class="hdr-meta">Offline Ingestion · Postgres Truth Ledger · Online Answer Loop | git a33c1416bb (2026-12-07)</span>
+    </div>
+    <div class="diagram-full">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1047 648" width="1047" height="648" role="img" aria-label="TruthGuard System Architecture Block Diagram">
+<defs>
+  <style>
+    .tg-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 18px; font-weight: 700; fill: #0f172a; }
+    .tg-subtitle { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 600; fill: #475569; }
+    .tg-lane-hdr { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; }
+    .tg-box-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; }
+    .tg-body { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 400; }
+    .tg-mono { font-family: "Consolas", "Courier New", monospace; font-size: 14.8px; font-weight: 400; }
+    .tg-subbox { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 700; fill: #0f766e; }
+    .tg-edge-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 700; }
+    .tg-legend { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 600; fill: #334155; }
+    .tg-footer { font-family: "Consolas", "Courier New", monospace; font-size: 14.8px; fill: #475569; }
+  </style>
+  <marker id="arrow-code" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/></marker>
+  <marker id="arrow-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#6d28d9"/></marker>
+  <marker id="arrow-model" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/></marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+  <marker id="arrow-loop" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#b45309"/></marker>
+</defs>
+<rect x="0" y="0" width="1047" height="648" fill="#ffffff"/>
+<text x="12" y="20" class="tg-title">TruthGuard System Architecture</text>
+<text x="1035" y="20" text-anchor="end" class="tg-subtitle">Offline Ingestion | Truth Ledger &amp; Models | Online Answering</text>
+<rect x="8" y="26" width="1031" height="200" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+<text x="18" y="43" class="tg-lane-hdr" fill="#0f766e">LANE 1: OFFLINE INGESTION</text>
+<rect x="8" y="252" width="1031" height="130" rx="8" fill="#faf5ff" stroke="#ddd6fe" stroke-width="1.4"/>
+<text x="18" y="268" class="tg-lane-hdr" fill="#5b21b6">LANE 2: STORAGE &amp; MODELS</text>
+<rect x="8" y="422" width="1031" height="196" rx="8" fill="#f0fdfa" stroke="#99f6e4" stroke-width="1.4"/>
+<text x="18" y="438" class="tg-lane-hdr" fill="#0f766e">LANE 3: ONLINE ANSWERING</text>
+<g>
+  <rect x="16.0" y="48.0" width="196.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 16.0 69.0 L 16.0 55.0 Q 16.0 48.0 23.0 48.0 L 205.0 48.0 Q 212.0 48.0 212.0 55.0 L 212.0 69.0 Z" fill="#0f766e"/>
+  <text x="25.0" y="64.5" class="tg-box-title" fill="#ffffff">Upload API</text>
+  <text x="25.0" y="84.0" class="tg-mono" fill="#115e59">api/main.py:</text>
+  <text x="25.0" y="100.0" class="tg-mono" fill="#115e59">ingest_endpoint()</text>
+  <text x="25.0" y="116.0" class="tg-body" fill="#0f172a">Accepts PDF/DOCX/TXT.</text>
+</g>
+<g>
+  <rect x="280.0" y="48.0" width="204.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 280.0 69.0 L 280.0 55.0 Q 280.0 48.0 287.0 48.0 L 477.0 48.0 Q 484.0 48.0 484.0 55.0 L 484.0 69.0 Z" fill="#0f766e"/>
+  <text x="289.0" y="64.5" class="tg-box-title" fill="#ffffff">Parsers</text>
+  <text x="289.0" y="84.0" class="tg-mono" fill="#115e59">ingestion/parsers.py:</text>
+  <text x="289.0" y="100.0" class="tg-mono" fill="#115e59">parse_document()</text>
+  <text x="289.0" y="116.0" class="tg-body" fill="#0f172a">Extracts text + SHA-256.</text>
+</g>
+<g>
+  <rect x="552.0" y="48.0" width="204.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 552.0 69.0 L 552.0 55.0 Q 552.0 48.0 559.0 48.0 L 749.0 48.0 Q 756.0 48.0 756.0 55.0 L 756.0 69.0 Z" fill="#0f766e"/>
+  <text x="561.0" y="64.5" class="tg-box-title" fill="#ffffff">Chunker</text>
+  <text x="561.0" y="84.0" class="tg-mono" fill="#115e59">ingestion/chunker.py:</text>
+  <text x="561.0" y="100.0" class="tg-mono" fill="#115e59">chunk_document()</text>
+  <text x="561.0" y="116.0" class="tg-body" fill="#0f172a">Splits 300-900c spans.</text>
+</g>
+<g>
+  <rect x="822.0" y="48.0" width="209.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 822.0 69.0 L 822.0 55.0 Q 822.0 48.0 829.0 48.0 L 1024.0 48.0 Q 1031.0 48.0 1031.0 55.0 L 1031.0 69.0 Z" fill="#0f766e"/>
+  <text x="831.0" y="64.5" class="tg-box-title" fill="#ffffff">Proposer</text>
+  <text x="831.0" y="84.0" class="tg-mono" fill="#115e59">ingestion/proposer.py:</text>
+  <text x="831.0" y="100.0" class="tg-mono" fill="#115e59">propose_claims()</text>
+  <text x="831.0" y="116.0" class="tg-body" fill="#0f172a">Proposes JSON claims.</text>
+</g>
+<g>
+  <rect x="16.0" y="144.0" width="228.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 16.0 165.0 L 16.0 151.0 Q 16.0 144.0 23.0 144.0 L 237.0 144.0 Q 244.0 144.0 244.0 151.0 L 244.0 165.0 Z" fill="#0f766e"/>
+  <text x="25.0" y="160.5" class="tg-box-title" fill="#ffffff">Supersession</text>
+  <text x="25.0" y="180.0" class="tg-mono" fill="#115e59">ingestion/supersession.py:</text>
+  <text x="25.0" y="196.0" class="tg-mono" fill="#115e59">run_supersession()</text>
+  <text x="25.0" y="212.0" class="tg-body" fill="#0f172a">Links overrides &amp; conflicts.</text>
+</g>
+<g>
+  <rect x="300.0" y="144.0" width="318.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 300.0 165.0 L 300.0 151.0 Q 300.0 144.0 307.0 144.0 L 611.0 144.0 Q 618.0 144.0 618.0 151.0 L 618.0 165.0 Z" fill="#0f766e"/>
+  <text x="309.0" y="160.5" class="tg-box-title" fill="#ffffff">Embedder &amp; Key Merge</text>
+  <text x="309.0" y="180.0" class="tg-mono" fill="#115e59">ledger/embeddings.py: embed</text>
+  <text x="309.0" y="196.0" class="tg-mono" fill="#115e59">query_analysis: resolve_canonical_key</text>
+  <text x="309.0" y="212.0" class="tg-body" fill="#0f172a">Embeds 384d; merges keys (&gt;=0.85).</text>
+</g>
+<g>
+  <rect x="688.0" y="144.0" width="208.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 688.0 165.0 L 688.0 151.0 Q 688.0 144.0 695.0 144.0 L 889.0 144.0 Q 896.0 144.0 896.0 151.0 L 896.0 165.0 Z" fill="#0f766e"/>
+  <text x="697.0" y="160.5" class="tg-box-title" fill="#ffffff">Verifier</text>
+  <text x="697.0" y="180.0" class="tg-mono" fill="#115e59">ingestion/verifier.py:</text>
+  <text x="697.0" y="196.0" class="tg-mono" fill="#115e59">verify_claim()</text>
+  <text x="697.0" y="212.0" class="tg-body" fill="#0f172a">Verifies quote, value, dates.</text>
+</g>
+<g>
+  <rect x="16.0" y="273.0" width="366.0" height="105.0" rx="7" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+  <path d="M 16.0 294.0 L 16.0 280.0 Q 16.0 273.0 23.0 273.0 L 375.0 273.0 Q 382.0 273.0 382.0 280.0 L 382.0 294.0 Z" fill="#6d28d9"/>
+  <text x="25.0" y="289.5" class="tg-box-title" fill="#ffffff">Postgres Truth Ledger (pgvector)</text>
+  <text x="25.0" y="310.0" class="tg-body" fill="#1e1b4b">Stores claims, 384d HNSW, GIN &amp; audits:</text>
+  <text x="25.0" y="329.0" class="tg-mono" fill="#5b21b6">documents</text>
+  <text x="25.0" y="347.0" class="tg-mono" fill="#5b21b6">chunks</text>
+  <text x="25.0" y="365.0" class="tg-mono" fill="#5b21b6">claims</text>
+  <text x="112.0" y="329.0" class="tg-mono" fill="#5b21b6">supersession_links</text>
+  <text x="112.0" y="347.0" class="tg-mono" fill="#5b21b6">rejected_claims</text>
+  <text x="112.0" y="365.0" class="tg-mono" fill="#5b21b6">alembic_version</text>
+  <text x="268.0" y="329.0" class="tg-mono" fill="#5b21b6">critic_runs</text>
+  <text x="268.0" y="347.0" class="tg-mono" fill="#5b21b6">resolver_runs</text>
+</g>
+<g>
+  <rect x="392.0" y="273.0" width="194.0" height="105.0" rx="7" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/>
+  <path d="M 392.0 294.0 L 392.0 280.0 Q 392.0 273.0 399.0 273.0 L 579.0 273.0 Q 586.0 273.0 586.0 280.0 L 586.0 294.0 Z" fill="#334155"/>
+  <text x="401.0" y="289.5" class="tg-box-title" fill="#ffffff">Local CPU Models</text>
+  <text x="401.0" y="310.0" class="tg-mono" fill="#334155">embeddings.py: embed</text>
+  <text x="401.0" y="327.0" class="tg-mono" fill="#334155">nli_check.py</text>
+  <text x="401.0" y="344.0" class="tg-body" fill="#0f172a">Embeds BGE-Small (384d);</text>
+  <text x="401.0" y="361.0" class="tg-body" fill="#0f172a">Scores NLI DeBERTa-v3.</text>
+</g>
+<g>
+  <rect x="594.0" y="273.0" width="174.0" height="105.0" rx="7" fill="#fafafa" stroke="#64748b" stroke-width="1.7" stroke-dasharray="6,4"/>
+  <path d="M 594.0 294.0 L 594.0 280.0 Q 594.0 273.0 601.0 273.0 L 761.0 273.0 Q 768.0 273.0 768.0 280.0 L 768.0 294.0 Z" fill="#64748b"/>
+  <text x="603.0" y="289.5" class="tg-box-title" fill="#ffffff">Not Implemented</text>
+  <text x="603.0" y="310.0" class="tg-body" fill="#334155">Not implemented:</text>
+  <text x="603.0" y="327.0" class="tg-body" fill="#334155">Omits API Auth/RBAC,</text>
+  <text x="603.0" y="344.0" class="tg-body" fill="#334155">Omits /llm/status UI,</text>
+  <text x="603.0" y="361.0" class="tg-body" fill="#334155">Omits async job queue.</text>
+</g>
+<g>
+  <rect x="776.0" y="273.0" width="255.0" height="105.0" rx="7" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/>
+  <path d="M 776.0 294.0 L 776.0 280.0 Q 776.0 273.0 783.0 273.0 L 1024.0 273.0 Q 1031.0 273.0 1031.0 280.0 L 1031.0 294.0 Z" fill="#334155"/>
+  <text x="785.0" y="289.5" class="tg-box-title" fill="#ffffff">LLM Provider Chain</text>
+  <text x="785.0" y="308.0" class="tg-mono" fill="#334155">llm_provider.py:</text>
+  <text x="785.0" y="323.5" class="tg-mono" fill="#334155">execute_llm_with_fallback()</text>
+  <text x="785.0" y="339.0" class="tg-body" fill="#0f172a">Proposes only (0 ledger writes).</text>
+  <text x="785.0" y="354.5" class="tg-body" fill="#0f172a">Routes Gemini -&gt; OpenRouter -&gt;</text>
+  <text x="785.0" y="370.0" class="tg-body" fill="#0f172a">Anthropic.</text>
+</g>
+<g>
+  <rect x="16.0" y="443.0" width="244.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 16.0 464.0 L 16.0 450.0 Q 16.0 443.0 23.0 443.0 L 253.0 443.0 Q 260.0 443.0 260.0 450.0 L 260.0 464.0 Z" fill="#0f766e"/>
+  <text x="25.0" y="459.5" class="tg-box-title" fill="#ffffff">Question &amp; /ask</text>
+  <text x="25.0" y="479.0" class="tg-mono" fill="#115e59">api/main.py: ask_endpoint</text>
+  <text x="25.0" y="495.0" class="tg-body" fill="#0f172a">Accepts question, as_of, scope;</text>
+  <text x="25.0" y="511.0" class="tg-body" fill="#0f172a">Persists critic &amp; resolver runs.</text>
+</g>
+<g>
+  <rect x="336.0" y="443.0" width="282.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 336.0 464.0 L 336.0 450.0 Q 336.0 443.0 343.0 443.0 L 611.0 443.0 Q 618.0 443.0 618.0 450.0 L 618.0 464.0 Z" fill="#0f766e"/>
+  <text x="345.0" y="459.5" class="tg-box-title" fill="#ffffff">Retriever</text>
+  <text x="345.0" y="479.0" class="tg-mono" fill="#115e59">retrieval/retriever.py: retrieve</text>
+  <text x="345.0" y="495.0" class="tg-body" fill="#0f172a">Maps keys (sim&gt;=0.76);</text>
+  <text x="345.0" y="511.0" class="tg-body" fill="#0f172a">Runs Hybrid RRF (k=60) + pull.</text>
+</g>
+<g>
+  <rect x="710.0" y="443.0" width="321.0" height="74.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 710.0 464.0 L 710.0 450.0 Q 710.0 443.0 717.0 443.0 L 1024.0 443.0 Q 1031.0 443.0 1031.0 450.0 L 1031.0 464.0 Z" fill="#0f766e"/>
+  <text x="719.0" y="459.5" class="tg-box-title" fill="#ffffff">Synthesizer</text>
+  <text x="719.0" y="479.0" class="tg-mono" fill="#115e59">synthesis/synthesizer.py: synthesize</text>
+  <text x="719.0" y="495.0" class="tg-body" fill="#0f172a">Drafts [S1..S20] claims JSON;</text>
+  <text x="719.0" y="511.0" class="tg-body" fill="#0f172a">Preserves conflicts (no winner).</text>
+</g>
+<g>
+  <rect x="16.0" y="541.0" width="254.0" height="75.0" rx="7" fill="#f8fafc" stroke="#475569" stroke-width="1.7"/>
+  <path d="M 16.0 562.0 L 16.0 548.0 Q 16.0 541.0 23.0 541.0 L 263.0 541.0 Q 270.0 541.0 270.0 548.0 L 270.0 562.0 Z" fill="#334155"/>
+  <text x="25.0" y="557.5" class="tg-box-title" fill="#ffffff">Response UI (React)</text>
+  <text x="25.0" y="577.0" class="tg-mono" fill="#334155">SearchPage / ResolutionPanel /</text>
+  <text x="25.0" y="593.0" class="tg-mono" fill="#334155">CriticReviewPanel</text>
+  <text x="25.0" y="609.0" class="tg-body" fill="#0f172a">Displays winner, trail &amp; findings.</text>
+</g>
+<g>
+  <rect x="344.0" y="541.0" width="254.0" height="75.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.7"/>
+  <path d="M 344.0 562.0 L 344.0 548.0 Q 344.0 541.0 351.0 541.0 L 591.0 541.0 Q 598.0 541.0 598.0 548.0 L 598.0 562.0 Z" fill="#0f766e"/>
+  <text x="353.0" y="557.5" class="tg-box-title" fill="#ffffff">Resolver (Authority)</text>
+  <text x="353.0" y="577.0" class="tg-mono" fill="#115e59">resolver/resolver.py: resolve</text>
+  <text x="353.0" y="593.0" class="tg-body" fill="#0f172a">Applies Steps 1-8 rules (0 LLM);</text>
+  <text x="353.0" y="609.0" class="tg-body" fill="#0f172a">Picks winner or NEEDS_REVIEW.</text>
+</g>
+<g>
+  <rect x="672.0" y="541.0" width="359.0" height="75.0" rx="7" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 672.0 562.0 L 672.0 548.0 Q 672.0 541.0 679.0 541.0 L 1024.0 541.0 Q 1031.0 541.0 1031.0 548.0 L 1031.0 562.0 Z" fill="#0f766e"/>
+  <text x="681.0" y="557.5" class="tg-box-title" fill="#ffffff">Red-Team Critic (Audits 5 checks)</text>
+  <text x="681.0" y="577.0" class="tg-mono" fill="#115e59">critic/critic.py: critique, critic/loop.py</text>
+  <rect x="682.0" y="585.0" width="56.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="710.0" y="602.0" text-anchor="middle" class="tg-subbox">1.Pull</text>
+  <rect x="748.5" y="585.0" width="52.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="774.5" y="602.0" text-anchor="middle" class="tg-subbox">2.NLI</text>
+  <rect x="811.0" y="585.0" width="58.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="840.0" y="602.0" text-anchor="middle" class="tg-subbox">3.Num</text>
+  <rect x="879.5" y="585.0" width="56.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="907.5" y="602.0" text-anchor="middle" class="tg-subbox">4.Cite</text>
+  <rect x="946.0" y="585.0" width="76.0" height="24.0" rx="4" fill="#ffffff" stroke="#0f766e" stroke-width="1.3"/>
+  <text x="984.0" y="602.0" text-anchor="middle" class="tg-subbox">5.Unsupp</text>
+</g>
+<path d="M 212 85 L 280 85" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="219.0" y="76.5" width="54.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="246.0" y="90.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Upload</text>
+<path d="M 484 85 L 552 85" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="498.0" y="76.5" width="40.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="518.0" y="90.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Text</text>
+<path d="M 756 85 L 822 85" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="764.0" y="76.5" width="50.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="789.0" y="90.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Spans</text>
+<path d="M 926 122 L 926 181 L 896 181" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="904.0" y="144.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="926.0" y="158.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">JSON</text>
+<path d="M 688 181 L 618 181" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="627.0" y="172.5" width="52.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="653.0" y="186.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Claims</text>
+<path d="M 300 181 L 244 181" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="246.0" y="172.5" width="52.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="272.0" y="186.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Claims</text>
+<path d="M 994 122 L 994 273" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-model)"/>
+<rect x="972.0" y="231.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="994.0" y="245.0" text-anchor="middle" class="tg-edge-label" fill="#475569">JSON</text>
+<path d="M 490 218 L 490 273" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-model)"/>
+<rect x="462.0" y="231.5" width="56.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="490.0" y="245.0" text-anchor="middle" class="tg-edge-label" fill="#475569">Vectors</text>
+<path d="M 342 218 L 342 273" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="320.0" y="231.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="342.0" y="245.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Rows</text>
+<path d="M 132 218 L 132 273" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="110.0" y="231.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="132.0" y="245.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Rows</text>
+<path d="M 260 480 L 336 480" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="286.0" y="471.5" width="46.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="309.0" y="485.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Query</text>
+<path d="M 618 480 L 710 480" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="626.0" y="471.5" width="64.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="658.0" y="485.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Evidence</text>
+<path d="M 744 517 L 744 541" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="723.0" y="520.5" width="42.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="744.0" y="534.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Draft</text>
+<path d="M 918 541 Q 948 529 918 517" fill="none" stroke="#b45309" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-loop)"/>
+<rect x="815.0" y="520.5" width="206.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="918.0" y="534.0" text-anchor="middle" class="tg-edge-label" fill="#b45309">Revises if ERROR (&lt;=2 rounds)</text>
+<path d="M 672 579 L 598 579" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="604.0" y="570.5" width="62.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="635.0" y="584.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Checked</text>
+<path d="M 344 579 L 270 579" fill="none" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arrow-code)"/>
+<rect x="275.0" y="570.5" width="64.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="307.0" y="584.0" text-anchor="middle" class="tg-edge-label" fill="#0f766e">Resolved</text>
+<path d="M 698 541 L 698 414 L 316 414 L 316 378" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="403.0" y="403.5" width="62.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="434.0" y="417.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Findings</text>
+<path d="M 358 378 L 358 443" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="336.0" y="386.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="358.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Rows</text>
+<path d="M 514 378 L 514 443" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-model)"/>
+<rect x="486.0" y="386.5" width="56.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="514.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#475569">Vectors</text>
+<path d="M 898 378 L 898 443" fill="none" stroke="#475569" stroke-width="1.8" stroke-dasharray="5,4" marker-end="url(#arrow-model)"/>
+<rect x="876.0" y="386.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="898.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#475569">JSON</text>
+<path d="M 274 378 L 274 555 L 344 555" fill="none" stroke="#6d28d9" stroke-width="1.8" marker-end="url(#arrow-db)"/>
+<rect x="252.0" y="386.5" width="44.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="274.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#6d28d9">Rows</text>
+<path d="M 564 378 L 564 394 L 626 394 L 626 555 L 672 555" fill="none" stroke="#475569" stroke-width="1.8" marker-end="url(#arrow-model)"/>
+<rect x="584.0" y="386.5" width="36.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="602.0" y="400.0" text-anchor="middle" class="tg-edge-label" fill="#475569">NLI</text>
+<rect x="16" y="625" width="18" height="14" rx="3" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="40" y="637.5" class="tg-legend">Code / Pipeline</text>
+<rect x="156" y="625" width="18" height="14" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="180" y="637.5" class="tg-legend">Postgres Ledger</text>
+<rect x="302" y="625" width="18" height="14" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<text x="326" y="637.5" class="tg-legend">LLM / CPU / UI</text>
+<rect x="444" y="625" width="18" height="14" rx="3" fill="#fafafa" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>
+<text x="468" y="637.5" class="tg-legend">Not Built</text>
+<text x="1035" y="637.5" text-anchor="end" class="tg-footer">Git a33c1416bb (2026-12-07) | Built 2026-12-22</text>
+</svg>
+    </div>
+  </section>
+
+  <section id="page-2" class="page">
+    <div class="page-hdr">
+      <h1>2. Data Model (Postgres + pgvector) &amp; FastAPI Surface</h1>
+      <span class="hdr-meta">Schema rev 0005_resolver_runs · 8 live tables · 16 OpenAPI endpoints</span>
+    </div>
+    <div class="grid-2col">
+      <div class="col-48">
+        <h2>Live Truth Ledger ERD (SQLAlchemy + pgvector)</h2>
+        <div class="erd-wrap"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 408" width="490" height="408" role="img" aria-label="TruthGuard Database ERD Summary">
+<defs>
+  <style>
+    .erd-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 15px; font-weight: 700; fill: #ffffff; }
+    .erd-cnt { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 600; fill: #ede9fe; }
+    .erd-col { font-family: "Consolas", "Courier New", monospace; font-size: 14.8px; fill: #1e1b4b; }
+    .erd-key { font-family: "Consolas", "Courier New", monospace; font-size: 14.8px; font-weight: 700; fill: #4c1d95; }
+    .erd-lbl { font-family: "Segoe UI", Arial, sans-serif; font-size: 14.8px; font-weight: 700; fill: #6d28d9; }
+  </style>
+  <marker id="erd-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#6d28d9"/></marker>
+</defs>
+<rect x="0" y="0" width="490" height="408" fill="#ffffff"/>
+<g>
+  <rect x="4.0" y="4.0" width="201.0" height="78.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+  <path d="M 4.0 26.0 L 4.0 10.0 Q 4.0 4.0 10.0 4.0 L 199.0 4.0 Q 205.0 4.0 205.0 10.0 L 205.0 26.0 Z" fill="#6d28d9"/>
+  <text x="12.0" y="20.5" class="erd-title">documents</text>
+  <text x="198.0" y="20.5" text-anchor="end" class="erd-cnt">4r</text>
+  <text x="12.0" y="41.0" class="erd-key">PK doc_id (uuid)</text>
+  <text x="12.0" y="57.5" class="erd-key">UQ content_hash</text>
+  <text x="12.0" y="74.0" class="erd-col">title, doc_type, dates</text>
+</g>
+<g>
+  <rect x="4.0" y="102.0" width="201.0" height="96.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+  <path d="M 4.0 124.0 L 4.0 108.0 Q 4.0 102.0 10.0 102.0 L 199.0 102.0 Q 205.0 102.0 205.0 108.0 L 205.0 124.0 Z" fill="#6d28d9"/>
+  <text x="12.0" y="118.5" class="erd-title">chunks</text>
+  <text x="198.0" y="118.5" text-anchor="end" class="erd-cnt">36r</text>
+  <text x="12.0" y="139.0" class="erd-key">PK chunk_id (uuid)</text>
+  <text x="12.0" y="155.5" class="erd-key">FK doc_id -&gt; docs</text>
+  <text x="12.0" y="172.0" class="erd-col">vec(384) HNSW</text>
+  <text x="12.0" y="188.5" class="erd-col">tsv GIN | start/end</text>
+</g>
+<g>
+  <rect x="4.0" y="212.0" width="201.0" height="64.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+  <path d="M 4.0 234.0 L 4.0 218.0 Q 4.0 212.0 10.0 212.0 L 199.0 212.0 Q 205.0 212.0 205.0 218.0 L 205.0 234.0 Z" fill="#6d28d9"/>
+  <text x="12.0" y="228.5" class="erd-title">rejected_claims</text>
+  <text x="198.0" y="228.5" text-anchor="end" class="erd-cnt">11r</text>
+  <text x="12.0" y="249.0" class="erd-key">PK id | FK doc_id</text>
+  <text x="12.0" y="265.5" class="erd-col">raw_json, reason</text>
+</g>
+<g>
+  <rect x="4.0" y="290.0" width="201.0" height="112.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+  <path d="M 4.0 312.0 L 4.0 296.0 Q 4.0 290.0 10.0 290.0 L 199.0 290.0 Q 205.0 290.0 205.0 296.0 L 205.0 312.0 Z" fill="#6d28d9"/>
+  <text x="12.0" y="306.5" class="erd-title">critic_runs</text>
+  <text x="198.0" y="306.5" text-anchor="end" class="erd-cnt">48r</text>
+  <text x="12.0" y="327.0" class="erd-key">PK id | status, rounds</text>
+  <text x="12.0" y="343.5" class="erd-col">report, final_draft</text>
+  <text x="12.0" y="360.0" class="erd-col">as_of, scope</text>
+  <text x="12.0" y="376.5" class="erd-col">llm_calls, created_at</text>
+</g>
+<g>
+  <rect x="274.0" y="4.0" width="212.0" height="134.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+  <path d="M 274.0 26.0 L 274.0 10.0 Q 274.0 4.0 280.0 4.0 L 480.0 4.0 Q 486.0 4.0 486.0 10.0 L 486.0 26.0 Z" fill="#6d28d9"/>
+  <text x="282.0" y="20.5" class="erd-title">claims</text>
+  <text x="479.0" y="20.5" text-anchor="end" class="erd-cnt">199r</text>
+  <text x="282.0" y="41.0" class="erd-key">PK claim_id (uuid)</text>
+  <text x="282.0" y="57.5" class="erd-key">FK doc_id, FK chunk_id</text>
+  <text x="282.0" y="74.0" class="erd-col">subject, pred, value</text>
+  <text x="282.0" y="90.5" class="erd-col">vec(384) HNSW | tsv GIN</text>
+  <text x="282.0" y="107.0" class="erd-col">scope, status, tier</text>
+  <text x="282.0" y="123.5" class="erd-col">eff_from/to, quote</text>
+</g>
+<g>
+  <rect x="274.0" y="158.0" width="212.0" height="96.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+  <path d="M 274.0 180.0 L 274.0 164.0 Q 274.0 158.0 280.0 158.0 L 480.0 158.0 Q 486.0 158.0 486.0 164.0 L 486.0 180.0 Z" fill="#6d28d9"/>
+  <text x="282.0" y="174.5" class="erd-title">supersession_links</text>
+  <text x="479.0" y="174.5" text-anchor="end" class="erd-cnt">107r</text>
+  <text x="282.0" y="195.0" class="erd-key">PK id (uuid)</text>
+  <text x="282.0" y="211.5" class="erd-key">FK new_claim_id</text>
+  <text x="282.0" y="228.0" class="erd-key">FK old_claim_id</text>
+  <text x="282.0" y="244.5" class="erd-col">link_type, confidence</text>
+</g>
+<g>
+  <rect x="274.0" y="266.0" width="212.0" height="82.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+  <path d="M 274.0 288.0 L 274.0 272.0 Q 274.0 266.0 280.0 266.0 L 480.0 266.0 Q 486.0 266.0 486.0 272.0 L 486.0 288.0 Z" fill="#6d28d9"/>
+  <text x="282.0" y="282.5" class="erd-title">resolver_runs</text>
+  <text x="479.0" y="282.5" text-anchor="end" class="erd-cnt">25r</text>
+  <text x="282.0" y="303.0" class="erd-key">PK id | overall_status</text>
+  <text x="282.0" y="319.5" class="erd-col">report jsonb, scope</text>
+  <text x="282.0" y="336.0" class="erd-col">as_of, created_at</text>
+</g>
+<g>
+  <rect x="274.0" y="358.0" width="212.0" height="44.0" rx="6" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+  <path d="M 274.0 380.0 L 274.0 364.0 Q 274.0 358.0 280.0 358.0 L 480.0 358.0 Q 486.0 358.0 486.0 364.0 L 486.0 380.0 Z" fill="#6d28d9"/>
+  <text x="282.0" y="374.5" class="erd-title">alembic_version</text>
+  <text x="479.0" y="374.5" text-anchor="end" class="erd-cnt">1r</text>
+  <text x="282.0" y="395.0" class="erd-key">PK version_num (0005)</text>
+</g>
+<path d="M 205 34 L 274 34" fill="none" stroke="#6d28d9" stroke-width="1.7" marker-end="url(#erd-arrow)"/>
+<rect x="216.0" y="25.5" width="46.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="239.0" y="39.0" text-anchor="middle" class="erd-lbl">doc_id</text>
+<path d="M 74 82 L 74 102" fill="none" stroke="#6d28d9" stroke-width="1.7" marker-end="url(#erd-arrow)"/>
+<rect x="87.0" y="83.5" width="46.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="110.0" y="97.0" text-anchor="middle" class="erd-lbl">doc_id</text>
+<path d="M 205 64 L 212 64 L 212 242 L 205 242" fill="none" stroke="#6d28d9" stroke-width="1.7" marker-end="url(#erd-arrow)"/>
+<rect x="216.0" y="180.5" width="46.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="239.0" y="194.0" text-anchor="middle" class="erd-lbl">doc_id</text>
+<path d="M 205 142 L 243 142 L 243 114 L 274 114" fill="none" stroke="#6d28d9" stroke-width="1.7" marker-end="url(#erd-arrow)"/>
+<rect x="215.0" y="118.5" width="56.0" height="18.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="243.0" y="132.0" text-anchor="middle" class="erd-lbl">chunk_id</text>
+<path d="M 334 138 L 334 158" fill="none" stroke="#6d28d9" stroke-width="1.7" marker-end="url(#erd-arrow)"/>
+<path d="M 426 138 L 426 158" fill="none" stroke="#6d28d9" stroke-width="1.7" marker-end="url(#erd-arrow)"/>
+<rect x="350" y="140.0" width="60" height="17" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="380" y="153" text-anchor="middle" class="erd-lbl">new/old</text>
+</svg></div>
+        <h2>Alembic Migrations (5 Revisions)</h2>
+        <table class="s-table db"><colgroup><col style="width:39%;"/><col style="width:14%;"/><col style="width:47%;"/></colgroup><thead><tr><th>Revision</th><th>Date</th><th>Migration Action</th></tr></thead><tbody><tr><td><code>0001_initial</code></td><td>2026-12-06</td><td>Creates core 4 tables &amp; vector extension.</td></tr><tr><td><code>0002_chunks_and_claim_fields</code></td><td>2026-12-07</td><td>Adds chunks, GIN/HNSW indexes &amp; claim metadata.</td></tr><tr><td><code>0003_critic_runs</code></td><td>2026-12-08</td><td>Adds critic_runs JSONB audit log &amp; index.</td></tr><tr><td><code>0004_claims_raw_attribute</code></td><td>2026-12-08</td><td>Adds claims.raw_attribute to keep raw keys.</td></tr><tr><td><code>0005_resolver_runs</code></td><td>2026-12-09</td><td>Adds resolver_runs JSONB audit log &amp; index.</td></tr></tbody></table>
+      </div>
+      <div class="col-52">
+        <h2>FastAPI Endpoints (<span class="cite">truthguard/api/main.py</span>)</h2>
+        <table class="s-table"><colgroup><col style="width:9%;"/><col style="width:28%;"/><col style="width:35%;"/><col style="width:28%;"/></colgroup><thead><tr><th>Method</th><th>Path</th><th>One-Line Action</th><th>Main Response Fields</th></tr></thead><tbody><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>health</code></td><td>Checks Postgres DB connectivity.</td><td><code>status, database</code></td></tr><tr><td><span class="pill pill-purple">POST</span></td><td><code>/<wbr/>ingest</code></td><td>Parses, chunks, proposes, verifies, links upload.</td><td><code>IngestReport, llm_info</code></td></tr><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>documents</code></td><td>Lists documents with claim and chunk counts.</td><td><code>doc_id, title, counts[]</code></td></tr><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>claims</code></td><td>Filters verified claims by doc_id or subject.</td><td><code>claim_id, quote, spans[]</code></td></tr><tr><td><span class="pill pill-purple">POST</span></td><td><code>/<wbr/>retrieve</code></td><td>Maps keys, searches RRF, filters, pulls links.</td><td><code>RetrievalResult, debug</code></td></tr><tr><td><span class="pill pill-purple">POST</span></td><td><code>/<wbr/>synthesize</code></td><td>Drafts atomic claims with aliases &amp; source verify.</td><td><code>DraftAnswer, dropped[]</code></td></tr><tr><td><span class="pill pill-purple">POST</span></td><td><code>/<wbr/>ask</code></td><td>Orchestrates retrieve -&gt; synth -&gt; critic -&gt; resolve.</td><td><code>AskResponse + resolution</code></td></tr><tr><td><span class="pill pill-purple">POST</span></td><td><code>/<wbr/>resolve</code></td><td>Executes 0-LLM Authority Calculus on draft/checked.</td><td><code>ResolvedAnswer, timings</code></td></tr><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>llm/<wbr/>status</code></td><td>Reports provider chain &amp; per-model circuit status.</td><td><code>models[], catalog_verified</code></td></tr><tr><td><span class="pill pill-purple">POST</span></td><td><code>/<wbr/>critique</code></td><td>Runs 5 Critic checks &amp; rules on supplied draft.</td><td><code>CriticReport, findings[]</code></td></tr><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>critic/<wbr/>runs</code></td><td>Fetches recent CriticRun JSONB audit records.</td><td><code>CriticRun[] (limit 1..200)</code></td></tr><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>resolver/<wbr/>runs</code></td><td>Fetches recent ResolverRun JSONB audit records.</td><td><code>ResolverRun[] (limit 1..200)</code></td></tr><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>ledger/<wbr/>keys</code></td><td>Lists distinct (subject, attribute) claim counts.</td><td><code>subject, attribute, count[]</code></td></tr><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>ledger/<wbr/>scopes</code></td><td>Lists distinct non-empty claim scope values.</td><td><code>scope, claim_count[]</code></td></tr><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>claims/<wbr/>{claim_<wbr/>id}/<wbr/>supersession</code></td><td>Lists directional links touching claim_id.</td><td><code>new/old claim, link_type[]</code></td></tr><tr><td><span class="pill pill-teal">GET</span></td><td><code>/<wbr/>conflicts</code></td><td>Returns conflict &amp; supersession pairs for UI.</td><td><code>claim_a, claim_b, method[]</code></td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-3" class="page">
+    <div class="page-hdr">
+      <h1>3. Offline Ingestion &amp; Online Hybrid Retrieval Pipelines</h1>
+      <span class="hdr-meta">Deterministic verification gates &amp; 4-list RRF retrieval over GIN + HNSW</span>
+    </div>
+    <div class="grid-2col">
+      <div class="col-51">
+        <h2>Offline Ingestion Flow (<span class="cite">truthguard/ingestion/</span>)</h2>
+        <div class="box">
+          <ol class="steps-list">
+            <li><strong>Parse &amp; Deduplicate</strong> (<span class="cite">parsers.py: parse_document()</span>, <span class="cite">ingest.py: _ingest_with_session()</span>): Extracts text + page map (PDF/DOCX/TXT/MD); hashes SHA-256 and skips duplicate files.</li>
+            <li><strong>Chunk &amp; Embed</strong> (<span class="cite">chunker.py: chunk_document()</span>, <span class="cite">embeddings.py: embed()</span>): Splits text on headings/sentences into 300–900 char spans preserving exact offsets; encodes 384d vectors.</li>
+            <li><strong>Propose Claims</strong> (<span class="cite">proposer.py: propose_claims()</span>): Calls shared LLM fallback chain with <code>SYSTEM_PROMPT</code> (v1.0) and caches valid Extractions.</li>
+            <li><strong>Verify Deterministically</strong> (<span class="cite">verifier.py: verify_claim()</span>): Checks exact/fuzzy span (&ge;95), value/date containment, schema, atomicity (<code>needs_review</code>), and dedup; writes rejects to <code>rejected_claims</code>.</li>
+            <li><strong>Merge Keys &amp; Link</strong> (<span class="cite">query_analysis.py: resolve_canonical_key()</span>, <span class="cite">supersession.py: run_supersession()</span>): Canonicalizes attribute (keeps <code>raw_attribute</code>); creates explicit (<code>0.95</code>) and implicit links.</li>
+          </ol>
+        </div>
+        <h2>Ingestion Thresholds &amp; Rejection Codes</h2>
+        <table class="s-table"><colgroup><col style="width:31%;"/><col style="width:45%;"/><col style="width:24%;"/></colgroup><thead><tr><th>Constant / Code</th><th>Value / Meaning</th><th>Source</th></tr></thead><tbody><tr><td><code>TARGET_MIN_CHARS</code> / <code>MAX</code></td><td>Enforces 300–900 char structural chunk spans.</td><td><span class="cite">chunker.py</span></td></tr><tr><td><code>PROMPT_VERSION</code> / Cache</td><td>Extracts with v1.0 prompt; caches SHA-256 JSON.</td><td><span class="cite">proposer.py</span></td></tr><tr><td><code>QUOTE_NOT_FOUND</code></td><td>Rejects unaligned quotes (fuzz &ge;95); retries 1x.</td><td><span class="cite">verifier.py</span></td></tr><tr><td><code>VALUE_MISMATCH</code></td><td>Rejects claims whose numbers/%/dates miss quote.</td><td><span class="cite">verifier.py</span></td></tr><tr><td><code>SCHEMA_INVALID</code> / <code>DATE</code></td><td>Rejects blank fields or bad qualifier dates.</td><td><span class="cite">verifier.py</span></td></tr><tr><td><code>DUPLICATE_CLAIM</code></td><td>Rejects duplicate keys; flags compound splits.</td><td><span class="cite">verifier.py</span></td></tr><tr><td><code>KEY_MERGE_MIN</code></td><td>Merges keys at 0.85; vetoes unit mismatches.</td><td><span class="cite">query_analysis.py</span></td></tr><tr><td><code>explicit</code> / <code>date_order</code></td><td>Assigns 0.95 (0.85) explicit, 0.80 date_order.</td><td><span class="cite">supersession.py</span></td></tr></tbody></table>
+      </div>
+      <div class="col-49">
+        <h2>Online Retrieval Flow (<span class="cite">truthguard/retrieval/</span>)</h2>
+        <div class="box">
+          <ol class="steps-list">
+            <li><strong>Normalize &amp; Parse Plan</strong> (<span class="cite">query_analysis.py: build_query_plan()</span>): Expands <code>wfh</code> &rarr; <code>work from home</code>; defaults <code>as_of</code> to today and cleans optional <code>asker_scope</code>.</li>
+            <li><strong>Map Ledger Keys</strong> (<span class="cite">query_analysis.py: map_question_to_keys()</span>): Scores distinct DB keys via BGE cosine + <code>rapidfuzz.token_set_ratio</code> requiring &ge;1 shared non-stopword term.</li>
+            <li><strong>Hybrid Search &amp; RRF</strong> (<span class="cite">search.py: hybrid_search()</span>): Runs GIN <code>websearch_to_tsquery</code> + HNSW <code>cosine_distance</code> over claims/chunks, pulls mapped key claims, merges via <code>RRF_K=60</code>.</li>
+            <li><strong>Filter Date, Scope &amp; Floor</strong> (<span class="cite">retriever.py: _retrieve_with_session()</span>): Keeps <code>status='approved'</code> inside <code>effective_from/to</code>; filters scope; drops weak matches below floors or flags <code>no_relevant_evidence</code>.</li>
+            <li><strong>Pull Conflict Context</strong> (<span class="cite">ledger_pull.py: ledger_pull()</span>): Expands canonical sibling keys (<code>include_inactive=True</code>) and attaches <code>same_key_claims</code> + <code>supersession_links</code>.</li>
+          </ol>
+        </div>
+        <h2>Retrieval Floors &amp; Merge Parameters</h2>
+        <table class="s-table"><colgroup><col style="width:34%;"/><col style="width:41%;"/><col style="width:25%;"/></colgroup><thead><tr><th>Threshold / Constant</th><th>Value / Effect</th><th>Source</th></tr></thead><tbody><tr><td><code>KEY_MIN_SIMILARITY</code></td><td>Filters mapped keys at 0.76 cos + &ge;1 term.</td><td><span class="cite">query_analysis.py</span></td></tr><tr><td><code>VECTOR_MIN_SIMILARITY</code></td><td>Drops claim &amp; chunk hits below 0.725 cosine.</td><td><span class="cite">search.py</span></td></tr><tr><td><code>RRF_K</code></td><td>Fuses ranks via 1/(60+r); chunks add 0.5/(60+r).</td><td><span class="cite">search.py</span></td></tr><tr><td><code>MIN_SCORE_WITH_KEY_MAPPING</code></td><td>Drops weak matches below 0.025 when keys map.</td><td><span class="cite">retriever.py</span></td></tr><tr><td>Multi-term FTS gate</td><td>Requires &ge;2 hits when query has &ge;2 content words.</td><td><span class="cite">search.py</span></td></tr><tr><td>Cadence &amp; Meta weights</td><td>Boosts cadence (+0.004); scales unasked meta *0.25.</td><td><span class="cite">search.py</span></td></tr><tr><td>Scope hiding telemetry</td><td>Tracks scope_hidden_count &amp; no_relevant_evidence.</td><td><span class="cite">retriever.py</span></td></tr><tr><td><code>ledger_pull()</code></td><td>Pulls canonical sibling keys &amp; directional links.</td><td><span class="cite">ledger_pull.py</span></td></tr></tbody></table>
+      </div>
+    </div>
+  </section>
+
+  <section id="page-4" class="page">
+    <div class="page-hdr">
+      <h1>4. Synthesizer, Red-Team Critic &amp; Resolver</h1>
+      <span class="hdr-meta">JSON synthesis with verification · 5-Check Critic loop (MAX_ROUNDS=2) · 0-LLM Authority Calculus</span>
+    </div>
+    <div class="grid-2col" style="flex: 0 0 auto; margin-bottom: 4pt;">
+      <div class="col-49">
+        <h2>Synthesizer &amp; Revision Loop (<span class="cite">synthesizer.py</span>, <span class="cite">loop.py</span>)</h2>
+        <div class="box">
+          <ol class="steps-list">
+            <li><strong>Short-circuits</strong> empty retrieval (<code>no_relevant_evidence</code>) to <code>NO_EVIDENCE</code> (0 LLM calls).</li>
+            <li><strong>Packages</strong> top <code>MAX_EVIDENCE_CLAIMS=20</code> claims as <code>[S1..SN]</code> aliases inside <code>BEGIN EVIDENCE DATA</code> delimiters.</li>
+            <li><strong>Drafts</strong> atomic JSON claims (<code>SYNTH_PROMPT_VERSION=v1.1</code>, temp <code>0</code>, <code>.cache/synthesizer</code>) preserving conflicts.</li>
+            <li><strong>Verifies &amp; Drops</strong> <code>EMPTY_STATEMENT_OR_VALUE</code>, <code>NO_SOURCES</code>, <code>INVALID_ALIAS</code>, <code>NUMBER_NOT_IN_SOURCE</code> after 1x schema retry.</li>
+            <li><strong>Revises</strong> up to <code>MAX_ROUNDS=2</code> with Critic findings + <code>extra_evidence_claim_ids</code>; strips provably wrong errors on exit.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="col-51">
+        <h2>Resolver Rules (<span class="cite">resolver/rules.py</span>, <span class="cite">resolver.py</span>) &amp; Statuses</h2>
+        <div class="box">
+          <ol class="steps-list">
+            <li><strong>Pulls Live Ledger</strong> (0 LLM calls, template prose): <strong>1. STATUS</strong> (<code>approved</code>, non-<code>pending</code> &rarr; <code>NOT_APPROVED</code>) &rarr; <strong>2. DATE</strong> (<code>NOT_YET_IN_FORCE</code> / <code>EXPIRED</code>) &rarr; <strong>3. SCOPE</strong> (filters or returns <code>SCOPE_UNRESOLVED</code>).</li>
+            <li><strong>Resolves Order</strong>: <strong>4. SUPERSESSION</strong> (DAG, ignores implicit &lt;<code>0.8</code>, blocks lower-tier override, 3-color cycle guard) &rarr; <strong>5. AUTHORITY</strong> (tiers <code>1 statute..5 email</code>, null&rarr;<code>3</code>) &rarr; <strong>6. RECENCY</strong> &rarr; <strong>7. FINAL</strong> &rarr; <strong>8. DISAGREEING_LOWER_TIER</strong>.</li>
+          </ol>
+          <p style="margin-top:2pt;"><strong>Statuses</strong>: <strong>Draft</strong> (<code>DRAFT</code> | <code>NO_EVIDENCE</code>) · <strong>Critic</strong> (<code>CLEAN</code> | <code>WARNINGS</code> | <code>UNRESOLVED</code> | <code>NO_EVIDENCE</code>) · <strong>Key</strong> (<code>RESOLVED</code> | <code>NEEDS_REVIEW</code> | <code>NO_APPLICABLE_CLAIM</code> | <code>SCOPE_UNRESOLVED</code>) · <strong>Resolver</strong> (<code>RESOLVED</code> | <code>PARTIAL</code> | <code>NEEDS_REVIEW</code> | <code>NO_EVIDENCE</code>).</p>
+        </div>
+      </div>
+    </div>
+    <h2>Step 4 Red-Team Critic Checks &amp; Rules (<span class="cite">truthguard/critic/critic.py: critique()</span>)</h2>
+    <table class="s-table"><colgroup><col style="width:17%;"/><col style="width:27%;"/><col style="width:16%;"/><col style="width:21%;"/><col style="width:19%;"/></colgroup><thead><tr><th>Check &amp; Module</th><th>Action (Verb-First)</th><th>Code / LLM</th><th>FindingTypes &amp; Severity</th><th>Thresholds &amp; Model</th></tr></thead><tbody><tr><td><strong>1. Ledger Pull</strong><br/><span class="cite">ledger_pull_check.py</span></td><td>Pulls canonical keys + runs 16 baseline exception terms &amp; optional LLM phrases.</td><td><span class="pill pill-teal">Code</span> + <span class="pill pill-gray">Optional LLM (1/rnd)</span></td><td><code>MISSED_CONFLICT</code> (ERROR),<br/><code>OTHER</code> (INFO / WARN)</td><td>Caps <code>CRITIC_COUNTER_QUERY_MAX=8</code>;<br/>cites only real DB rows.</td></tr><tr><td><strong>2. NLI Check</strong><br/><span class="cite">nli_check.py</span></td><td>Scores claim quotes vs statements; dispatches batched LLM judge on borderlines.</td><td><span class="pill pill-gray">Local CPU</span> + <span class="pill pill-gray">Batched Judge</span></td><td><code>NLI_CONTRADICTION</code> (ERR),<br/><code>NLI_BORDERLINE</code> (WARN)</td><td>Runs <code>nli-deberta-v3-small</code>;<br/>uses <code>0.65</code> / <code>0.50</code>; checks quote.</td></tr><tr><td><strong>3. Numeric &amp; Date</strong><br/><span class="cite">numeric_date_check.py</span></td><td>Normalizes commas, Rs/INR, words (1..100), dates, times &amp; unit compatibility.</td><td><span class="pill pill-teal">Pure Code</span></td><td><code>NUMERIC_MISMATCH</code>,<br/><code>UNIT_MISMATCH</code>, <code>DATE_MISMATCH</code> (ERR)</td><td>Enforces strict unit equality;<br/><code>26 weeks != 26 days</code>.</td></tr><tr><td><strong>4. Citation Check</strong><br/><span class="cite">citation_check.py</span></td><td>Re-queries live Postgres validating claim, chunk, doc hash &amp; exact document span.</td><td><span class="pill pill-teal">Pure Code</span></td><td><code>CITATION_INVALID</code> (ERROR)</td><td>Requires <code>status='approved'</code>;<br/>checks newer doc content_hash.</td></tr><tr><td><strong>5. Unsupported Flag</strong><br/><span class="cite">unsupported_check.py</span></td><td>Flags draft claims having zero citations or zero Check-4 valid sources.</td><td><span class="pill pill-teal">Pure Code</span></td><td><code>UNSUPPORTED_FLAG</code> (ERROR)</td><td>Populates <code>unsupported_claims[]</code>.</td></tr><tr><td><strong>6. Policy Rules</strong><br/><span class="cite">rules.py</span></td><td>Enforces key/scope parity, negation polarity, winner ban, abstain &amp; anti-injection.</td><td><span class="pill pill-teal">Pure Code</span></td><td><code>WINNER_DECLARED</code>, <code>KEY_MISMATCH</code>, <code>FALSE_ABSTAIN</code>, <code>SCOPE_*</code>, <code>INJECTION_SUSPECT</code></td><td>Caps LLM calls at <code>CRITIC_MAX_LLM_CALLS_PER_RUN=3</code>.</td></tr></tbody></table>
+  </section>
+
+  <section id="page-5" class="page last-page">
+    <div class="page-hdr">
+      <h1>5. Stack, Configuration, Tests, Runbook &amp; Design Alignment</h1>
+      <span class="hdr-meta">Pytest: 74 passed, 1 warning in 438.67s (0:07:18) | Appendix details in docs/architecture/appendix.md</span>
+    </div>
+    <div class="grid-2x2">
+      <div>
+        <h2>Core Technology Stack (Full list in Appendix)</h2>
+        <table class="s-table"><colgroup><col style="width:31%;"/><col style="width:26%;"/><col style="width:43%;"/></colgroup><thead><tr><th>Technology</th><th>Version Spec</th><th>Role (Verb-First)</th></tr></thead><tbody><tr><td>FastAPI / Uvicorn</td><td><code>>=0.111 / >=0.30</code></td><td>Serves REST endpoints & OpenAPI schema</td></tr><tr><td>SQLAlchemy / psycopg</td><td><code>>=2.0.30 / >=3.1.18</code></td><td>Maps ORM models, JSONB & vector SQL</td></tr><tr><td>PostgreSQL + pgvector</td><td><code>16 / 0.8.7 (>=0.3)</code></td><td>Stores Truth Ledger, 384d HNSW & audits</td></tr><tr><td>sentence-transformers</td><td><code>>=3.0.0</code></td><td>Runs CPU BGE embeddings & DeBERTa NLI</td></tr><tr><td>google-genai / anthropic</td><td><code>>=1.0 / >=0.40</code></td><td>Executes Gemini primary & Claude calls</td></tr><tr><td>httpx / pydantic v2</td><td><code>>=0.27 / >=2.7.0</code></td><td>Calls OpenRouter HTTP API & validates JSON</td></tr><tr><td>React / TypeScript / Vite</td><td><code>18.3 / 5.6 / 5.4</code></td><td>Renders 5-route SPA on localhost:3000</td></tr></tbody></table>
+        <h2>Real Pytest Results (12 Files, Live Run)</h2>
+        <table class="s-table"><colgroup><col style="width:56%;"/><col style="width:44%;"/></colgroup><thead><tr><th>Pytest File</th><th>Pass / Total</th></tr></thead><tbody><tr><td><code>test_broad_queries.py</code></td><td><strong>7</strong> / 7</td></tr><tr><td><code>test_chunker.py</code></td><td><strong>2</strong> / 2</td></tr><tr><td><code>test_critic.py</code></td><td><strong>8</strong> / 8</td></tr><tr><td><code>test_ingest_e2e.py</code></td><td><strong>1</strong> / 1</td></tr><tr><td><code>test_llm_fallback.py</code></td><td><strong>15</strong> / 15</td></tr><tr><td><code>test_parsers.py</code></td><td><strong>3</strong> / 3</td></tr><tr><td><code>test_proposer_gemini.py</code></td><td><strong>3</strong> / 3</td></tr><tr><td><code>test_resolver.py</code></td><td><strong>8</strong> / 8</td></tr><tr><td><code>test_retrieval.py</code></td><td><strong>9</strong> / 9</td></tr><tr><td><code>test_supersession.py</code></td><td><strong>3</strong> / 3</td></tr><tr><td><code>test_synthesis.py</code></td><td><strong>9</strong> / 9</td></tr><tr><td><code>test_verifier.py</code></td><td><strong>6</strong> / 6</td></tr><tr><td><strong>Total Live Suite</strong></td><td><strong>74 passed, 0 failed, 0 skipped</strong></td></tr></tbody></table>
+      </div>
+      <div>
+        <h2>12 Key Environment Variables (<span class="cite">.env.example</span>)</h2>
+        <table class="s-table"><colgroup><col style="width:37%;"/><col style="width:27%;"/><col style="width:36%;"/></colgroup><thead><tr><th>Environment Var (Top 12)</th><th>Default</th><th>Effect (Verb-First)</th></tr></thead><tbody><tr><td><code>DATABASE_URL</code></td><td><code>postgresql+psycopg</code></td><td>Connects SQLAlchemy/Alembic to Postgres</td></tr><tr><td><code>LLM_PROVIDER_CHAIN</code></td><td><code>gemini,openrouter</code></td><td>Sets ordered fallback provider sequence</td></tr><tr><td><code>GEMINI_MODEL</code></td><td><code>gemini-3.5-flash-lite</code></td><td>Selects primary Gemini model</td></tr><tr><td><code>OPENROUTER_MODELS</code></td><td><code>nemotron-3-ultra...</code></td><td>Lists text-only free backup slugs</td></tr><tr><td><code>LLM_ALLOW_FREE_FALLBACK</code></td><td><code>true</code></td><td>Permits or blocks :free backups</td></tr><tr><td><code>LLM_MAX_ATTEMPTS_PER_MODEL</code></td><td><code>3</code></td><td>Caps retries (2s base, 30s cap)</td></tr><tr><td><code>LLM_CIRCUIT_BREAKER_SECONDS</code></td><td><code>60</code></td><td>Opens per-model cooldown timer</td></tr><tr><td><code>VECTOR_MIN_SIMILARITY</code></td><td><code>0.725</code></td><td>Drops weak claim/chunk vector hits</td></tr><tr><td><code>KEY_MIN_SIMILARITY</code></td><td><code>0.76</code></td><td>Filters mapped ledger keys</td></tr><tr><td><code>KEY_MERGE_MIN</code></td><td><code>0.85</code></td><td>Merges near-duplicate keys on ingest</td></tr><tr><td><code>CRITIC_LLM_MODE</code></td><td><code>hybrid|off</code></td><td>Toggles optional Critic LLM steps</td></tr><tr><td><code>SUPERSESSION_MIN_CONFIDENCE</code></td><td><code>0.8</code></td><td>Filters implicit Rule 4 links</td></tr></tbody></table>
+        <div class="box">
+          <div class="box-title">Run It (Local Startup Commands)</div>
+          <pre class="cmd-block">cd truthguard; docker compose up -d; ..\.venv\Scripts\alembic upgrade head
+.\.venv\Scripts\uvicorn truthguard.api.main:app --port 8000
+cd frontend; npm run dev   # http://localhost:3000
+.\.venv\Scripts\python scripts\build_architecture_summary.py</pre>
+        </div>
+        <div class="box box-amber">
+          <div class="box-title">Differences From Design &amp; Not Implemented</div>
+          <ul class="steps-list" style="margin-bottom:0;">
+            <li><strong>Lists Not implemented items</strong>: Omits API Auth/RBAC, Async background job queue, Multi-tenant isolation, and UI wiring for <code>/llm/status</code> &amp; standalone <code>/resolve</code>; lacks <code>TruthGuard_Architecture.pptx</code> deck.</li>
+            <li><strong>Highlights design divergences</strong>: Caps Synthesizer evidence at <code>MAX_EVIDENCE_CLAIMS=20</code> (vs 12); calls <code>anthropic.Anthropic</code> directly in <code>llm_confirm()</code>; delegates <code>0.50 &lt; 0.8</code> equal-date conflicts to Authority/Recency; holds Vanguard docs; hides models in UI.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+</body>
+</html>

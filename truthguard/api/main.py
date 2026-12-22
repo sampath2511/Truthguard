@@ -3,27 +3,78 @@
 from __future__ import annotations
 
 import logging
+import os
 import shutil
 import tempfile
+from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 from typing import Any, Optional
 from uuid import UUID
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Query, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field, field_validator, model_validator
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.orm import Session, aliased
 
+from truthguard.critic.critic import critique
+from truthguard.critic.loop import run_checked_answer
+from truthguard.critic.schemas import CheckedAnswer, CriticReport
 from truthguard.ingestion.ingest import IngestReport, ingest_file
 from truthguard.ledger.db import get_db
-from truthguard.ledger.models import Claim, Document, SupersessionLink
+from truthguard.ledger.models import (
+    Claim,
+    CriticRun,
+    Document,
+    DocumentChunk,
+    ResolverRun,
+    SupersessionLink,
+)
+from truthguard.llm_provider import (
+    ProviderUnavailable,
+    USER_FRIENDLY_BUSY_MESSAGE,
+    get_llm_settings,
+    get_llm_status,
+    verify_all_models_on_startup,
+)
+from truthguard.resolver.resolver import resolve
+from truthguard.resolver.schemas import ResolvedAnswer
+from truthguard.retrieval.retriever import RetrievalResult, retrieve
+from truthguard.synthesis.schemas import CriticFinding, DraftAnswer
+from truthguard.synthesis.synthesizer import RevisionLimitReached, synthesize
 
 logger = logging.getLogger(__name__)
+
+
+def _startup_verify_models() -> None:
+    """Safely verify configured Gemini & OpenRouter model catalogs on server startup."""
+    if os.getenv("PYTEST_CURRENT_TEST") or os.getenv("TRUTHGUARD_SKIP_STARTUP_CATALOG_CHECK") == "1":
+        return
+    try:
+        cfg = get_llm_settings()
+        res = verify_all_models_on_startup(cfg)
+        or_res = res.get("openrouter") or {}
+        if or_res.get("suggested_replacements"):
+            logger.warning(
+                "OpenRouter text replacement candidate(s) available: %s",
+                or_res["suggested_replacements"],
+            )
+    except Exception as exc:
+        logger.warning("Startup model verification skipped due to non-fatal error: %s", exc)
+
+
+@asynccontextmanager
+async def _lifespan(_: FastAPI):
+    _startup_verify_models()
+    yield
+
 
 app = FastAPI(
     title="TruthGuard API",
     description="Conflict-aware document QA Truth Ledger API",
     version="0.1.0",
+    lifespan=_lifespan,
 )
 
 app.add_middleware(
@@ -37,6 +88,108 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+class RetrieveRequest(BaseModel):
+    """Request body for hybrid TruthGuard retrieval."""
+
+    question: str
+    as_of: Optional[date] = None
+    asker_scope: Optional[str] = None
+    top_k: int = Field(default=10, ge=1, le=50)
+
+    @field_validator("question")
+    @classmethod
+    def _non_empty_question(cls, val: str) -> str:
+        cleaned = val.strip()
+        if not cleaned:
+            raise ValueError("question must not be empty")
+        return cleaned
+
+    @field_validator("as_of", mode="before")
+    @classmethod
+    def _empty_date_to_none(cls, val: Any) -> Any:
+        if val == "":
+            return None
+        return val
+
+
+class SynthesizeRequest(RetrieveRequest):
+    """Request body for grounded DraftAnswer synthesis."""
+
+    previous_draft: Optional[DraftAnswer] = None
+    critic_findings: Optional[list[CriticFinding]] = None
+
+
+class CritiqueRequest(BaseModel):
+    """Request body for standalone Critic evaluation of a DraftAnswer."""
+
+    draft: DraftAnswer
+    as_of: Optional[date] = None
+    asker_scope: Optional[str] = None
+    top_k: int = Field(default=10, ge=1, le=50)
+
+    @field_validator("as_of", mode="before")
+    @classmethod
+    def _empty_date_to_none(cls, val: Any) -> Any:
+        if val == "":
+            return None
+        return val
+
+
+class ResolveRequest(BaseModel):
+    """Request body for standalone deterministic Authority Calculus resolution."""
+
+    checked_answer: Optional[CheckedAnswer] = None
+    draft: Optional[DraftAnswer] = None
+    as_of: Optional[date] = None
+    asker_scope: Optional[str] = None
+
+    @field_validator("as_of", mode="before")
+    @classmethod
+    def _empty_date_to_none(cls, val: Any) -> Any:
+        if val == "":
+            return None
+        return val
+
+    @model_validator(mode="after")
+    def _require_checked_or_draft(self) -> "ResolveRequest":
+        if self.checked_answer is None and self.draft is None:
+            raise ValueError("Either checked_answer or draft must be provided")
+        return self
+
+
+class AskResponse(CheckedAnswer):
+    """Additive /ask response extending CheckedAnswer with Step 5 Authority Calculus resolution."""
+
+    resolution: Optional[ResolvedAnswer] = None
+    resolver_warning: Optional[str] = None
+
+
+def get_synth_client() -> Any | None:
+    """Dependency hook for injecting a fake Synthesizer LLM client during tests."""
+    return None
+
+
+def get_critic_client() -> Any | None:
+    """Dependency hook for injecting a fake Critic LLM client during tests."""
+    return None
+
+
+def _is_rate_limit_error(exc: Exception) -> bool:
+    """Detect HTTP 429 / quota / rate limit errors across LLM provider SDKs."""
+    status_code = getattr(exc, "status_code", None) or getattr(exc, "code", None)
+    if status_code == 429:
+        return True
+    name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+    return (
+        "ratelimit" in name
+        or "resource_exhausted" in msg
+        or "429" in msg
+        or "rate limit" in msg
+        or "quota" in msg
+    )
 
 
 @app.get("/health")
@@ -78,6 +231,11 @@ async def ingest_endpoint(
             "version": version,
         }
         return ingest_file(tmp_path, meta=meta, session=db)
+    except ProviderUnavailable:
+        raise HTTPException(
+            status_code=503,
+            detail=USER_FRIENDLY_BUSY_MESSAGE,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except Exception as exc:
@@ -91,11 +249,28 @@ async def ingest_endpoint(
 
 @app.get("/documents")
 def list_documents(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
-    """List all ingested documents with claim counts ordered by creation time descending."""
+    """List all ingested documents with claim and chunk counts ordered by creation time descending."""
+    claim_counts_sq = (
+        select(Claim.doc_id, func.count(Claim.claim_id).label("claim_count"))
+        .group_by(Claim.doc_id)
+        .subquery()
+    )
+    chunk_counts_sq = (
+        select(
+            DocumentChunk.doc_id,
+            func.count(DocumentChunk.chunk_id).label("chunk_count"),
+        )
+        .group_by(DocumentChunk.doc_id)
+        .subquery()
+    )
     stmt = (
-        select(Document, func.count(Claim.claim_id).label("claim_count"))
-        .outerjoin(Claim, Claim.doc_id == Document.doc_id)
-        .group_by(Document.doc_id)
+        select(
+            Document,
+            func.coalesce(claim_counts_sq.c.claim_count, 0).label("claim_count"),
+            func.coalesce(chunk_counts_sq.c.chunk_count, 0).label("chunk_count"),
+        )
+        .outerjoin(claim_counts_sq, claim_counts_sq.c.doc_id == Document.doc_id)
+        .outerjoin(chunk_counts_sq, chunk_counts_sq.c.doc_id == Document.doc_id)
         .order_by(Document.created_at.desc())
     )
     rows = db.execute(stmt).all()
@@ -111,8 +286,9 @@ def list_documents(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
             "content_hash": d.content_hash,
             "created_at": d.created_at.isoformat() if d.created_at else None,
             "claim_count": int(claim_count),
+            "chunk_count": int(chunk_count),
         }
-        for d, claim_count in rows
+        for d, claim_count, chunk_count in rows
     ]
 
 
@@ -138,11 +314,21 @@ def list_claims(
         {
             "claim_id": str(c.claim_id),
             "doc_id": str(c.doc_id),
+            "chunk_id": str(c.chunk_id) if c.chunk_id else None,
             "document_title": document_title,
             "claim_text": c.claim_text,
             "subject": c.subject,
             "predicate": c.predicate,
+            "attribute": c.predicate,
+            "raw_attribute": c.raw_attribute,
             "value": c.value,
+            "unit": c.unit,
+            "scope": c.scope,
+            "effective_from": c.effective_from.isoformat() if c.effective_from else None,
+            "effective_to": c.effective_to.isoformat() if c.effective_to else None,
+            "authority_tier": c.authority_tier,
+            "status": c.status,
+            "review_state": c.review_state,
             "qualifiers": c.qualifiers,
             "quote": c.quote,
             "start_char": c.start_char,
@@ -153,6 +339,271 @@ def list_claims(
             "needs_review": c.needs_review,
         }
         for c, document_title in rows
+    ]
+
+
+@app.post("/retrieve", response_model=RetrievalResult)
+def retrieve_endpoint(
+    payload: RetrieveRequest,
+    db: Session = Depends(get_db),
+) -> RetrievalResult:
+    """Run hybrid keyword + vector + ledger-key retrieval against the Truth Ledger."""
+    return retrieve(
+        question=payload.question,
+        as_of=payload.as_of,
+        asker_scope=payload.asker_scope,
+        top_k=payload.top_k,
+        session=db,
+    )
+
+
+@app.post("/synthesize", response_model=DraftAnswer)
+def synthesize_endpoint(
+    payload: SynthesizeRequest,
+    db: Session = Depends(get_db),
+    llm_client: Any | None = Depends(get_synth_client),
+) -> DraftAnswer:
+    """Retrieve evidence and draft a grounded atomic DraftAnswer (no DB writes)."""
+    retrieval_result = retrieve(
+        question=payload.question,
+        as_of=payload.as_of,
+        asker_scope=payload.asker_scope,
+        top_k=payload.top_k,
+        session=db,
+    )
+    try:
+        return synthesize(
+            retrieval_result=retrieval_result,
+            previous_draft=payload.previous_draft,
+            critic_findings=payload.critic_findings,
+            client=llm_client,
+            use_cache=(llm_client is None),
+        )
+    except ProviderUnavailable:
+        raise HTTPException(
+            status_code=503,
+            detail=USER_FRIENDLY_BUSY_MESSAGE,
+        )
+    except RevisionLimitReached as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("Synthesis failed")
+        if _is_rate_limit_error(exc):
+            raise HTTPException(
+                status_code=429,
+                detail=f"LLM provider rate-limited the request: {exc}",
+            ) from exc
+        raise HTTPException(
+            status_code=502,
+            detail=f"LLM synthesis failed: {exc}",
+        ) from exc
+
+
+@app.post("/ask", response_model=AskResponse)
+def ask_endpoint(
+    payload: RetrieveRequest,
+    db: Session = Depends(get_db),
+    synth_client: Any | None = Depends(get_synth_client),
+    critic_client: Any | None = Depends(get_critic_client),
+) -> AskResponse:
+    """Run retrieve -> synthesize -> Red-Team Critic loop -> Step 5 Resolver and persist logs."""
+    try:
+        checked = run_checked_answer(
+            question=payload.question,
+            as_of=payload.as_of,
+            asker_scope=payload.asker_scope,
+            top_k=payload.top_k,
+            synthesizer_client=synth_client,
+            critic_client=critic_client,
+            session=db,
+            persist_run=True,
+        )
+    except ProviderUnavailable:
+        raise HTTPException(
+            status_code=503,
+            detail=USER_FRIENDLY_BUSY_MESSAGE,
+        )
+    except RevisionLimitReached as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except Exception as exc:
+        logger.exception("/ask pipeline failed")
+        if _is_rate_limit_error(exc):
+            raise HTTPException(
+                status_code=429,
+                detail=f"LLM provider rate-limited the request: {exc}",
+            ) from exc
+        raise HTTPException(
+            status_code=502,
+            detail=f"TruthGuard /ask failed during synthesis: {exc}",
+        ) from exc
+
+    resolution: Optional[ResolvedAnswer] = None
+    resolver_warning: Optional[str] = None
+    try:
+        resolution = resolve(
+            checked_answer=checked,
+            db_session=db,
+            as_of=payload.as_of,
+            asker_scope=payload.asker_scope,
+            persist_run=True,
+        )
+    except Exception as exc:
+        logger.exception("Step 5 Resolver failed unexpectedly during /ask")
+        db.rollback()
+        resolver_warning = f"Resolver could not complete resolution: {exc}"
+
+    return AskResponse(
+        **checked.model_dump(),
+        resolution=resolution,
+        resolver_warning=resolver_warning,
+    )
+
+
+@app.post("/resolve", response_model=ResolvedAnswer)
+def resolve_endpoint(
+    payload: ResolveRequest,
+    db: Session = Depends(get_db),
+) -> ResolvedAnswer:
+    """Run deterministic Authority Calculus resolution on a CheckedAnswer or DraftAnswer."""
+    target = payload.checked_answer if payload.checked_answer is not None else payload.draft
+    assert target is not None
+    return resolve(
+        checked_answer=target,
+        db_session=db,
+        as_of=payload.as_of,
+        asker_scope=payload.asker_scope,
+        persist_run=True,
+    )
+
+
+@app.get("/llm/status")
+def llm_status_endpoint() -> dict[str, Any]:
+    """Return configured LLM chain and per-model circuit breaker status (no secrets)."""
+    return get_llm_status()
+
+
+@app.post("/critique", response_model=CriticReport)
+def critique_endpoint(
+    payload: CritiqueRequest,
+    db: Session = Depends(get_db),
+    critic_client: Any | None = Depends(get_critic_client),
+) -> CriticReport:
+    """Run all 5 Red-Team Critic checks and rules on a supplied DraftAnswer."""
+    eff_as_of = payload.as_of or payload.draft.as_of
+    eff_scope = (
+        payload.asker_scope
+        if payload.asker_scope is not None
+        else payload.draft.asker_scope
+    )
+    retrieval_result = retrieve(
+        question=payload.draft.question,
+        as_of=eff_as_of,
+        asker_scope=eff_scope,
+        top_k=payload.top_k,
+        session=db,
+    )
+    return critique(
+        draft=payload.draft,
+        retrieval_result=retrieval_result,
+        db_session=db,
+        round=payload.draft.round,
+        client=critic_client,
+    )
+
+
+@app.get("/critic/runs")
+def list_critic_runs(
+    limit: int = Query(default=20, ge=1, le=200),
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    """Return recent /ask CriticRun audit entries ordered by creation time descending."""
+    stmt = select(CriticRun).order_by(CriticRun.created_at.desc()).limit(limit)
+    rows = db.execute(stmt).scalars().all()
+    return [
+        {
+            "id": str(r.id),
+            "question": r.question,
+            "as_of": r.as_of.isoformat() if r.as_of else None,
+            "asker_scope": r.asker_scope,
+            "status": r.status,
+            "rounds": r.rounds,
+            "llm_calls": r.llm_calls,
+            "report": r.report,
+            "final_draft": r.final_draft,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in rows
+    ]
+
+
+@app.get("/resolver/runs")
+def list_resolver_runs(
+    limit: int = Query(default=20, ge=1, le=200),
+    db: Session = Depends(get_db),
+) -> list[dict[str, Any]]:
+    """Return recent Step 5 ResolverRun audit entries ordered by creation time descending."""
+    stmt = select(ResolverRun).order_by(ResolverRun.created_at.desc()).limit(limit)
+    rows = db.execute(stmt).scalars().all()
+    return [
+        {
+            "id": str(r.id),
+            "question": r.question,
+            "as_of": r.as_of.isoformat() if r.as_of else None,
+            "asker_scope": r.asker_scope,
+            "overall_status": r.overall_status,
+            "report": r.report,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in rows
+    ]
+
+
+@app.get("/ledger/keys")
+def list_ledger_keys(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
+    """Return distinct (subject, attribute) ledger keys with claim counts."""
+    stmt = (
+        select(
+            Claim.subject,
+            Claim.predicate.label("attribute"),
+            func.count(Claim.claim_id).label("claim_count"),
+        )
+        .group_by(Claim.subject, Claim.predicate)
+        .order_by(func.count(Claim.claim_id).desc(), Claim.subject.asc())
+    )
+    rows = db.execute(stmt).all()
+    return [
+        {
+            "subject": subj,
+            "attribute": attr,
+            "claim_count": int(cnt),
+        }
+        for subj, attr, cnt in rows
+    ]
+
+
+@app.get("/ledger/scopes")
+def list_ledger_scopes(db: Session = Depends(get_db)) -> list[dict[str, Any]]:
+    """Return distinct non-empty scope values in the ledger with claim counts."""
+    stmt = (
+        select(
+            Claim.scope,
+            func.count(Claim.claim_id).label("claim_count"),
+        )
+        .where(Claim.scope.is_not(None), func.length(func.trim(Claim.scope)) > 0)
+        .group_by(Claim.scope)
+        .order_by(Claim.scope.asc())
+    )
+    rows = db.execute(stmt).all()
+    return [
+        {
+            "scope": str(scope),
+            "claim_count": int(cnt),
+        }
+        for scope, cnt in rows
     ]
 
 

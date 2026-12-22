@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 680" width="1160" height="680" role="img" aria-label="7. Step 3 Synthesizer Execution &amp; Code Verification Flow">
+<defs>
+  <style>
+    .tg-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+    .tg-sub { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; fill: #475569; }
+    .tg-box-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px; font-weight: 700; }
+    .tg-box-line { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; }
+    .tg-mono { font-family: "Consolas", "Courier New", monospace; font-size: 11.2px; }
+    .tg-edge-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 11.8px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round; }
+    .tg-badge { font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700; }
+  </style>
+  <marker id="arrow-code" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/></marker>
+  <marker id="arrow-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#6d28d9"/></marker>
+  <marker id="arrow-ui" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/></marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+</defs>
+<rect x="0" y="0" width="1160" height="680" fill="#ffffff" rx="6"/>
+<text x="24" y="34" class="tg-title">7. Step 3 Synthesizer Execution &amp; Code Verification Flow</text>
+<text x="24" y="54" class="tg-sub">truthguard/synthesis/synthesizer.py: Evidence aliasing, anti-injection framing, Pydantic validation, and post-LLM checks</text>
+<g>
+  <rect x="30.0" y="88.0" width="240.0" height="98.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 30.0 116.0 L 30.0 96.0 Q 30.0 88.0 38.0 88.0 L 262.0 88.0 Q 270.0 88.0 270.0 96.0 L 270.0 116.0 Z" fill="#0f766e"/>
+  <text x="41.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">1. Round &amp; Evidence Gate</text>
+  <text x="41.0" y="134.0" class="tg-box-line" fill="#0f172a">if round &gt; MAX_ROUNDS (2):</text>
+  <text x="41.0" y="149.8" class="tg-box-line" fill="#0f172a">  raise RevisionLimitReached</text>
+  <text x="41.0" y="165.6" class="tg-box-line" fill="#0f172a">Empty or no_relevant_evidence?</text>
+</g>
+<g>
+  <rect x="30.0" y="248.0" width="240.0" height="92.0" rx="8" fill="#fafafa" stroke="#64748b" stroke-width="1.8" stroke-dasharray="6,4"/>
+  <path d="M 30.0 276.0 L 30.0 256.0 Q 30.0 248.0 38.0 248.0 L 262.0 248.0 Q 270.0 248.0 270.0 256.0 L 270.0 276.0 Z" fill="#64748b" stroke-dasharray="6,4"/>
+  <text x="41.0" y="267.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Zero-Evidence Shortcut</text>
+  <rect x="212.8" y="253.0" width="49.2" height="18" rx="4" fill="#f1f5f9"/>
+  <text x="237.4" y="265.0" text-anchor="middle" class="tg-badge" fill="#475569">No LLM</text>
+  <text x="41.0" y="294.0" class="tg-box-line" fill="#334155">Return status='NO_EVIDENCE'</text>
+  <text x="41.0" y="309.8" class="tg-box-line" fill="#334155">with abstain_reason.</text>
+  <text x="41.0" y="325.6" class="tg-box-line" fill="#334155">ZERO LLM calls executed.</text>
+</g>
+<g>
+  <rect x="325.0" y="88.0" width="268.0" height="135.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 325.0 116.0 L 325.0 96.0 Q 325.0 88.0 333.0 88.0 L 585.0 88.0 Q 593.0 88.0 593.0 96.0 L 593.0 116.0 Z" fill="#0f766e"/>
+  <text x="336.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">2. Evidence Packaging</text>
+  <text x="336.0" y="134.0" class="tg-box-line" fill="#0f172a">_package_evidence(RetrievalResult):</text>
+  <text x="336.0" y="148.4" class="tg-box-line" fill="#0f172a">Merge claims + same_key + extra_ids</text>
+  <text x="336.0" y="162.8" class="tg-box-line" fill="#0f172a">Cap at MAX_EVIDENCE_CLAIMS = 20</text>
+  <text x="336.0" y="177.2" class="tg-box-line" fill="#0f172a">Map [S1]..[SN] &lt;-&gt; claim_id UUID</text>
+  <text x="336.0" y="191.6" class="tg-box-line" fill="#0f172a">Format supersession link lines</text>
+  <text x="336.0" y="206.0" class="tg-box-line" fill="#0f172a">Wrap in UNTRUSTED DATA delimiters</text>
+</g>
+<g>
+  <rect x="648.0" y="88.0" width="222.0" height="135.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 648.0 116.0 L 648.0 96.0 Q 648.0 88.0 656.0 88.0 L 862.0 88.0 Q 870.0 88.0 870.0 96.0 L 870.0 116.0 Z" fill="#0f766e"/>
+  <text x="659.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">3. Prompt &amp; Cache</text>
+  <text x="659.0" y="134.0" class="tg-box-line" fill="#0f172a">Cache key: sha256(</text>
+  <text x="659.0" y="148.4" class="tg-box-line" fill="#0f172a"> prompt_ver + provider +</text>
+  <text x="659.0" y="162.8" class="tg-box-line" fill="#0f172a"> model + round + prompts)</text>
+  <text x="659.0" y="177.2" class="tg-box-line" fill="#0f172a">Dir: .cache/synthesizer</text>
+  <text x="659.0" y="191.6" class="tg-box-line" fill="#0f172a">Round&gt;1: inject prev draft</text>
+  <text x="659.0" y="206.0" class="tg-box-line" fill="#0f172a">&amp; CriticFinding list</text>
+</g>
+<g>
+  <rect x="920.0" y="88.0" width="214.0" height="135.0" rx="8" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+  <path d="M 920.0 116.0 L 920.0 96.0 Q 920.0 88.0 928.0 88.0 L 1126.0 88.0 Q 1134.0 88.0 1134.0 96.0 L 1134.0 116.0 Z" fill="#334155"/>
+  <text x="931.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">4. Shared LLM Call</text>
+  <text x="931.0" y="134.0" class="tg-box-line" fill="#0f172a">execute_llm_with_fallback</text>
+  <text x="931.0" y="149.8" class="tg-box-line" fill="#0f172a">SYNTH_SYSTEM_PROMPT (v1.1)</text>
+  <text x="931.0" y="165.6" class="tg-box-line" fill="#0f172a">temperature = 0.0</text>
+  <text x="931.0" y="181.4" class="tg-box-line" fill="#0f172a">max_tokens = 2500</text>
+  <text x="931.0" y="197.2" class="tg-box-line" fill="#0f172a">extract_json_text()</text>
+  <rect x="1064.4" y="201.0" width="61.6" height="16" rx="4" fill="#e2e8f0"/>
+  <text x="1095.2" y="212.5" text-anchor="middle" class="tg-badge" fill="#334155">Fallback</text>
+</g>
+<g>
+  <rect x="648.0" y="298.0" width="486.0" height="148.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 648.0 326.0 L 648.0 306.0 Q 648.0 298.0 656.0 298.0 L 1126.0 298.0 Q 1134.0 298.0 1134.0 306.0 L 1134.0 326.0 Z" fill="#0f766e"/>
+  <text x="659.0" y="317.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">5. Code Verification (LLM Proposes, Code Verifies)</text>
+  <rect x="1045.8" y="303.0" width="80.2" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="1085.9" y="315.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Code Checks</text>
+  <text x="659.0" y="344.0" class="tg-box-line" fill="#0f172a">Pydantic validate DraftPayload (max 1 automatic repair retry)</text>
+  <text x="659.0" y="359.8" class="tg-box-line" fill="#0f172a">_verify_draft_claims() checks every proposed AnswerClaim:</text>
+  <text x="659.0" y="375.6" class="tg-box-line" fill="#0f172a">  1) Empty sources -&gt; DROP (NO_SOURCE)</text>
+  <text x="659.0" y="391.4" class="tg-box-line" fill="#0f172a">  2) Alias not in [S1..SN] map -&gt; DROP (INVENTED_ALIAS)</text>
+  <text x="659.0" y="407.2" class="tg-box-line" fill="#0f172a">  3) Number absent in cited quote/value -&gt; DROP (NUMBER_NOT_IN_SOURCE)</text>
+</g>
+<g>
+  <rect x="325.0" y="306.0" width="268.0" height="124.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 325.0 334.0 L 325.0 314.0 Q 325.0 306.0 333.0 306.0 L 585.0 306.0 Q 593.0 306.0 593.0 314.0 L 593.0 334.0 Z" fill="#0f766e"/>
+  <text x="336.0" y="325.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">6. Draft Finalization</text>
+  <text x="336.0" y="352.0" class="tg-box-line" fill="#0f172a">All claims dropped -&gt; NO_EVIDENCE</text>
+  <text x="336.0" y="367.8" class="tg-box-line" fill="#0f172a">Else -&gt; status='DRAFT' with claims[],</text>
+  <text x="336.0" y="383.6" class="tg-box-line" fill="#0f172a">  dropped[] audit log, evidence{} map,</text>
+  <text x="336.0" y="399.4" class="tg-box-line" fill="#0f172a">  and LLMInfo telemetry</text>
+</g>
+<g>
+  <rect x="325.0" y="488.0" width="809.0" height="115.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 325.0 516.0 L 325.0 496.0 Q 325.0 488.0 333.0 488.0 L 1126.0 488.0 Q 1134.0 488.0 1134.0 496.0 L 1134.0 516.0 Z" fill="#0f766e"/>
+  <text x="336.0" y="507.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Conflict &amp; Scope Preservation Guarantees</text>
+  <rect x="1039.6" y="493.0" width="86.4" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="1082.8" y="505.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Prompt Rules</text>
+  <text x="336.0" y="534.0" class="tg-box-line" fill="#0f172a">- Never picks a winner between conflicting values on the same (subject, attribute) ledger_key.</text>
+  <text x="336.0" y="549.8" class="tg-box-line" fill="#0f172a">- Emits separate AnswerClaim per distinct value (kind='conflict_note' with cited supersession text as written).</text>
+  <text x="336.0" y="565.6" class="tg-box-line" fill="#0f172a">- Preserves applicability scope text whenever asker_scope is unknown.</text>
+</g>
+<path d="M 150.0 186.0 L 150.0 248.0" fill="none" stroke="#64748b" stroke-width="1.9" stroke-dasharray="6,4" marker-end="url(#arrow-dashed)"/>
+<rect x="155.6" y="197.5" width="44.8" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="178.0" y="209.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#64748b">Empty</text>
+<path d="M 270.0 136.0 L 325.0 136.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="275.1" y="115.5" width="44.8" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="297.5" y="127.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Valid</text>
+<path d="M 593.0 155.0 L 648.0 155.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="594.9" y="134.5" width="51.3" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="620.5" y="146.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Prompt</text>
+<path d="M 870.0 155.0 L 920.0 155.0" fill="none" stroke="#475569" stroke-width="1.9" marker-end="url(#arrow-ui)"/>
+<rect x="875.9" y="134.5" width="38.2" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="895.0" y="146.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#475569">Miss</text>
+<path d="M 1027.0 223.0 L 1027.0 298.0" fill="none" stroke="#475569" stroke-width="1.9" marker-end="url(#arrow-ui)"/>
+<rect x="956.8" y="241.0" width="64.4" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="989.0" y="252.5" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#475569">Raw JSON</text>
+<path d="M 648.0 368.0 L 593.0 368.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="588.3" y="347.5" width="64.4" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="620.5" y="359.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Verified</text>
+<path d="M 459.0 430.0 L 459.0 488.0" fill="none" stroke="#64748b" stroke-width="1.9" stroke-dasharray="6,4" marker-end="url(#arrow-dashed)"/>
+<rect x="463.0" y="439.5" width="84.0" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="505.0" y="451.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#64748b">DraftAnswer</text>
+<line x1="20" y1="637" x2="1140" y2="637" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="24" y="648" width="18" height="14" rx="3" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="49" y="659" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Code / Verification Logic</text>
+<rect x="274" y="648" width="18" height="14" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="299" y="659" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Database / Postgres + pgvector</text>
+<rect x="524" y="648" width="18" height="14" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<text x="549" y="659" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">UI / LLM Provider / ML Model</text>
+<rect x="774" y="648" width="18" height="14" rx="3" fill="#fafafa" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>
+<text x="799" y="659" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Optional / Conditional / Planned</text>
+</svg>

@@ -6,20 +6,36 @@ import hashlib
 import json
 import logging
 import os
-import re
+import time
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Any, Optional
 
-from dotenv import load_dotenv
-from pydantic import BaseModel, Field, ValidationError
+from pydantic import BaseModel, Field
+
+from truthguard.llm_provider import (
+    CIRCUIT_REGISTRY,
+    DEFAULT_GEMINI_MODEL,
+    DEFAULT_LLM_MODEL,
+    DEFAULT_LLM_PROVIDER,
+    GeminiClientAdapter,
+    LLMInfo,
+    MultiProviderClients,
+    OpenRouterClientAdapter,
+    ProviderUnavailable,
+    _GeminiMessagesProxy,
+    _build_provider_client,
+    _load_env,
+    build_model_candidates,
+    execute_llm_with_fallback,
+    extract_json_text,
+    get_llm_settings,
+    is_real_api_key,
+    strip_markdown_fences as _strip_markdown_fences,
+)
 
 logger = logging.getLogger(__name__)
 
 PROMPT_VERSION = "v1.0"
-DEFAULT_LLM_PROVIDER = "anthropic"
-DEFAULT_LLM_MODEL = "claude-haiku-5-5"
-DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_CACHE_DIR = ".cache/proposer"
 
 SYSTEM_PROMPT = """You are a strict fact-extraction engine for TruthGuard.
@@ -40,6 +56,10 @@ Each claim object must have:
 - "quote": exact verbatim substring from the chunk supporting the claim
 - "qualifiers": optional dict of conditions/dates (default {})
 - "supersedes_hint": referenced document title/ref if replacing/cancelling, else null
+- "unit": optional unit string (e.g. "%", "Rs", "days"), else null
+- "scope": optional applicability scope (e.g. "full-time", "UG", "contractor"), else null
+- "effective_from": optional ISO date YYYY-MM-DD when the rule starts, else null
+- "effective_to": optional ISO date YYYY-MM-DD when the rule ends, else null
 
 FEW-SHOT EXAMPLE 1:
 Input chunk:
@@ -65,6 +85,10 @@ class Claim(BaseModel):
     quote: str
     qualifiers: dict[str, Any] = Field(default_factory=dict)
     supersedes_hint: Optional[str] = None
+    unit: Optional[str] = None
+    scope: Optional[str] = None
+    effective_from: Optional[str] = None
+    effective_to: Optional[str] = None
 
 
 class Extraction(BaseModel):
@@ -73,117 +97,41 @@ class Extraction(BaseModel):
     claims: list[Claim] = Field(default_factory=list)
 
 
-def _strip_markdown_fences(raw: str) -> str:
-    """Remove ```json ... ``` or ``` ... ``` fences if present."""
-    text = raw.strip()
-    fence_match = re.match(r"^```(?:json)?\s*\n?(.*?)\n?```$", text, re.DOTALL | re.IGNORECASE)
-    if fence_match:
-        return fence_match.group(1).strip()
-    return text
-
-
-def _load_env() -> None:
-    """Load environment variables from .env without overriding shell-set env vars."""
-    load_dotenv()
-    pkg_env = Path(__file__).resolve().parent.parent / ".env"
-    if pkg_env.exists():
-        load_dotenv(dotenv_path=pkg_env, override=False)
-
-
-class _GeminiMessagesProxy:
-    """Exposes Anthropic-compatible `.messages.create(...)` over a google-genai client."""
-
-    def __init__(self, genai_client: Any) -> None:
-        self._client = genai_client
-
-    def create(
-        self,
-        *,
-        model: str,
-        max_tokens: int,
-        temperature: float,
-        system: str,
-        messages: list[dict[str, Any]],
-    ) -> Any:
-        from google.genai import types
-
-        user_content = "\n".join(str(m.get("content", "")) for m in messages)
-        config = types.GenerateContentConfig(
-            system_instruction=system,
-            temperature=temperature,
-            max_output_tokens=max_tokens,
-            response_mime_type="application/json",
-        )
-        response = self._client.models.generate_content(
-            model=model,
-            contents=user_content,
-            config=config,
-        )
-        text = getattr(response, "text", None)
-        if text is None:
-            raise RuntimeError("Gemini returned an empty response.")
-        return SimpleNamespace(content=[SimpleNamespace(text=text)])
-
-
-class GeminiClientAdapter:
-    """Injectable LLM client adapter wrapping `google.genai.Client`."""
-
-    def __init__(
-        self, api_key: str | None = None, genai_client: Any | None = None
-    ) -> None:
-        if genai_client is not None:
-            client = genai_client
-        else:
-            from google import genai
-
-            if not api_key:
-                raise RuntimeError("GEMINI_API_KEY is not set in the environment.")
-            client = genai.Client(api_key=api_key)
-        self.messages = _GeminiMessagesProxy(client)
-
-
 def _get_provider_and_model() -> tuple[str, str]:
-    """Resolve the active LLM provider and model name from environment variables."""
+    """Resolve the primary LLM provider and model name from environment variables."""
     _load_env()
-    provider = os.getenv("LLM_PROVIDER", DEFAULT_LLM_PROVIDER).strip().lower()
+    raw_provider = os.getenv("LLM_PROVIDER", "").strip().lower()
+    if raw_provider:
+        if raw_provider not in {"anthropic", "gemini", "openrouter"}:
+            raise ValueError(
+                f"Unsupported LLM_PROVIDER={raw_provider!r}. Expected 'anthropic', 'gemini', or 'openrouter'."
+            )
+        provider = raw_provider
+    else:
+        cfg = get_llm_settings()
+        provider = cfg.provider_chain[0] if cfg.provider_chain else "gemini"
+
     if provider == "anthropic":
         return provider, os.getenv("LLM_MODEL", DEFAULT_LLM_MODEL)
     if provider == "gemini":
         return provider, os.getenv("GEMINI_MODEL", DEFAULT_GEMINI_MODEL)
-    raise ValueError(
-        f"Unsupported LLM_PROVIDER={provider!r}. Expected 'anthropic' or 'gemini'."
-    )
+    cfg = get_llm_settings()
+    first_or = cfg.openrouter_models[0] if cfg.openrouter_models else ""
+    return provider, first_or
 
 
 def _get_default_client(provider: str | None = None) -> Any:
-    """Instantiate the default LLM client for the configured provider."""
+    """Instantiate the default LLM client for the requested or configured primary provider."""
     _load_env()
-    resolved_provider = (
-        provider or os.getenv("LLM_PROVIDER", DEFAULT_LLM_PROVIDER)
-    ).strip().lower()
-
-    if resolved_provider == "anthropic":
-        import anthropic
-
-        api_key = os.getenv("ANTHROPIC_API_KEY")
-        if not api_key:
-            raise RuntimeError("ANTHROPIC_API_KEY is not set in the environment.")
-        return anthropic.Anthropic(api_key=api_key)
-
-    if resolved_provider == "gemini":
-        api_key = os.getenv("GEMINI_API_KEY")
-        if not api_key:
-            raise RuntimeError("GEMINI_API_KEY is not set in the environment.")
-        return GeminiClientAdapter(api_key=api_key)
-
-    raise ValueError(
-        f"Unsupported LLM_PROVIDER={resolved_provider!r}. Expected 'anthropic' or 'gemini'."
-    )
+    resolved_provider = (provider or "").strip().lower()
+    if not resolved_provider:
+        resolved_provider, _ = _get_provider_and_model()
+    return _build_provider_client(resolved_provider)
 
 
-def _cache_key(chunk_text: str, model: str) -> str:
-    """Compute SHA-256 cache key over chunk text, model, and prompt version."""
-    payload = f"{PROMPT_VERSION}\n{model}\n{chunk_text}".encode("utf-8")
+def _cache_key(chunk_text: str, model: str, provider: str = "") -> str:
+    """Compute SHA-256 cache key over provider, model, prompt version, and chunk text."""
+    payload = f"{PROMPT_VERSION}\n{provider}\n{model}\n{chunk_text}".encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
 
 
@@ -197,7 +145,7 @@ def _load_from_cache(cache_dir: Path, key: str) -> list[Claim] | None:
         extraction = Extraction.model_validate(data)
         return extraction.claims
     except Exception as exc:
-        logger.warning("Ignoring corrupt proposer cache entry %s: %s", path, exc)
+        logger.warning("Ignoring corrupt proposer cache entry %s: %s", path.name, exc)
         return None
 
 
@@ -208,30 +156,20 @@ def _save_to_cache(cache_dir: Path, key: str, extraction: Extraction) -> None:
     path.write_text(extraction.model_dump_json(indent=2), encoding="utf-8")
 
 
-def _call_llm(
-    client: Any,
-    model: str,
-    user_prompt: str,
-    system_prompt: str = SYSTEM_PROMPT,
-) -> str:
-    """Invoke Anthropic Messages API (or compatible fake) and return raw text."""
-    response = client.messages.create(
-        model=model,
-        max_tokens=2000,
-        temperature=0,
-        system=system_prompt,
-        messages=[{"role": "user", "content": user_prompt}],
-    )
-    raw_text = response.content[0].text
-    logger.info("Raw LLM output (model=%s): %s", model, raw_text)
-    return raw_text
-
-
 def _parse_extraction(raw_text: str) -> Extraction:
-    """Strip markdown fences, parse JSON, and validate against Extraction."""
-    cleaned = _strip_markdown_fences(raw_text)
+    """Strip <think>/fences, extract JSON, and validate against Extraction."""
+    cleaned = extract_json_text(raw_text)
     parsed = json.loads(cleaned)
     return Extraction.model_validate(parsed)
+
+
+def _build_repair_prompt(user_prompt: str, raw_text: str, err: Exception) -> str:
+    return (
+        f"{user_prompt}\n\n"
+        f"Your previous output failed JSON/schema validation with error:\n{err}\n"
+        f"Previous output:\n{raw_text}\n\n"
+        'Fix the output and return ONLY valid JSON matching {"claims": [...]}.'
+    )
 
 
 def _build_user_prompt(chunk_text: str, doc_meta: dict[str, Any] | None = None) -> str:
@@ -258,43 +196,87 @@ def propose_claims(
     client: Any | None = None,
     cache_dir: str | Path | None = None,
     use_cache: bool = True,
+    llm_metadata_out: Optional[dict[str, Any]] = None,
 ) -> list[Claim]:
-    """Propose atomic claims for `chunk_text` using the configured LLM.
+    """Propose atomic claims for `chunk_text` using the shared resilient provider layer.
 
-    Retries ONCE if JSON parsing or Pydantic validation fails.
-    Caches validated extractions on disk keyed by sha256(chunk_text + model + prompt_version).
+    Uses ordered multi-provider fallback when `client` is omitted or MultiProviderClients.
+    Caches validated extractions on disk isolated by (provider, model, prompt_version, chunk_text).
     """
-    provider, model = _get_provider_and_model()
     resolved_cache_dir = Path(
         cache_dir or os.getenv("PROPOSER_CACHE_DIR", DEFAULT_CACHE_DIR)
     )
-    key = _cache_key(chunk_text, model)
+    settings = get_llm_settings()
 
     if use_cache:
-        cached = _load_from_cache(resolved_cache_dir, key)
-        if cached is not None:
-            logger.debug("Proposer cache hit for key %s", key)
-            return cached
+        if client is None:
+            candidates = build_model_candidates(settings, require_configured_keys=True)
+            eligible = [c for c in candidates if c.skip_reason is None]
+            first_elig = eligible[0] if eligible else None
+            for cand in eligible:
+                is_open, _ = CIRCUIT_REGISTRY.is_open(cand.provider, cand.model, time.monotonic)
+                if is_open:
+                    continue
+                ckey = _cache_key(chunk_text, cand.model, provider=cand.provider)
+                cached = _load_from_cache(resolved_cache_dir, ckey)
+                if cached is not None:
+                    logger.debug("Proposer cache hit (%s/%s)", cand.provider, cand.model)
+                    if llm_metadata_out is not None:
+                        fb = bool(
+                            first_elig
+                            and (cand.provider != first_elig.provider or cand.model != first_elig.model)
+                        )
+                        llm_metadata_out["llm_info"] = LLMInfo(
+                            provider=cand.provider,
+                            model=cand.model,
+                            fallback_used=fb,
+                            attempts=0,
+                            latency_ms=0.0,
+                            primary_provider=first_elig.provider if first_elig else cand.provider,
+                            primary_model=first_elig.model if first_elig else cand.model,
+                        )
+                    return cached
+                break
+        elif not isinstance(client, MultiProviderClients):
+            prov_single, model_single = _get_provider_and_model()
+            ckey = _cache_key(chunk_text, model_single, provider=prov_single)
+            cached = _load_from_cache(resolved_cache_dir, ckey)
+            if cached is not None:
+                logger.debug("Proposer cache hit (%s/%s)", prov_single, model_single)
+                if llm_metadata_out is not None:
+                    llm_metadata_out["llm_info"] = LLMInfo(
+                        provider=prov_single,
+                        model=model_single,
+                        fallback_used=False,
+                        attempts=0,
+                        latency_ms=0.0,
+                        primary_provider=prov_single,
+                        primary_model=model_single,
+                    )
+                return cached
 
-    llm_client = client if client is not None else _get_default_client(provider)
     user_prompt = _build_user_prompt(chunk_text, doc_meta)
-
-    raw_text = _call_llm(llm_client, model, user_prompt)
-    try:
-        extraction = _parse_extraction(raw_text)
-    except (json.JSONDecodeError, ValidationError) as err:
-        logger.warning("Proposer output validation failed (%s); retrying once.", err)
-        retry_prompt = (
-            f"{user_prompt}\n\n"
-            f"Your previous output failed JSON/schema validation with error:\n{err}\n"
-            f"Previous output:\n{raw_text}\n\n"
-            "Fix the output and return ONLY valid JSON matching {\"claims\": [...]}."
-        )
-        raw_retry = _call_llm(llm_client, model, retry_prompt)
-        extraction = _parse_extraction(raw_retry)
+    exec_res = execute_llm_with_fallback(
+        system_prompt=SYSTEM_PROMPT,
+        user_prompt=user_prompt,
+        validate_fn=_parse_extraction,
+        repair_prompt_builder=_build_repair_prompt,
+        max_tokens=2000,
+        temperature=0.0,
+        client=client,
+        settings=settings,
+        purpose="propose_claims",
+    )
+    extraction: Extraction = exec_res.parsed
 
     if use_cache:
-        _save_to_cache(resolved_cache_dir, key, extraction)
+        save_key = _cache_key(
+            chunk_text, exec_res.llm_info.model, provider=exec_res.llm_info.provider
+        )
+        _save_to_cache(resolved_cache_dir, save_key, extraction)
+
+    if llm_metadata_out is not None:
+        llm_metadata_out["llm_info"] = exec_res.llm_info
 
     return extraction.claims
 
@@ -307,20 +289,26 @@ def retry_with_feedback(
     client: Any | None = None,
 ) -> Optional[Claim]:
     """Ask the LLM to correct a single claim that failed deterministic verification."""
-    provider, model = _get_provider_and_model()
-    llm_client = client if client is not None else _get_default_client(provider)
-
     prompt = (
         f"{_build_user_prompt(chunk_text, doc_meta)}\n\n"
         f"The following proposed claim failed verification with reason: {reason}\n"
         f"Failed claim JSON:\n{claim.model_dump_json()}\n\n"
-        "Return ONLY valid JSON {\"claims\": [corrected_claim]} with an exact verbatim "
-        "quote from the chunk, or {\"claims\": []} if the fact is not explicitly present."
+        'Return ONLY valid JSON {"claims": [corrected_claim]} with an exact verbatim '
+        'quote from the chunk, or {"claims": []} if the fact is not explicitly present.'
     )
-    raw_text = _call_llm(llm_client, model, prompt)
     try:
-        extraction = _parse_extraction(raw_text)
+        exec_res = execute_llm_with_fallback(
+            system_prompt=SYSTEM_PROMPT,
+            user_prompt=prompt,
+            validate_fn=_parse_extraction,
+            repair_prompt_builder=None,
+            max_tokens=2000,
+            temperature=0.0,
+            client=client,
+            purpose="retry_with_feedback",
+        )
+        extraction: Extraction = exec_res.parsed
         return extraction.claims[0] if extraction.claims else None
-    except (json.JSONDecodeError, ValidationError) as err:
-        logger.warning("retry_with_feedback failed validation: %s", err)
+    except Exception as err:
+        logger.warning("retry_with_feedback failed validation/provider: %s", err)
         return None

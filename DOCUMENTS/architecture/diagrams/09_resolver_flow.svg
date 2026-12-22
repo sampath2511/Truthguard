@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 740" width="1160" height="740" role="img" aria-label="9. Step 5 Resolver: Deterministic Authority Calculus">
+<defs>
+  <style>
+    .tg-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 20px; font-weight: 700; fill: #0f172a; }
+    .tg-sub { font-family: "Segoe UI", Arial, sans-serif; font-size: 13px; fill: #475569; }
+    .tg-box-title { font-family: "Segoe UI", Arial, sans-serif; font-size: 13.5px; font-weight: 700; }
+    .tg-box-line { font-family: "Segoe UI", Arial, sans-serif; font-size: 12px; }
+    .tg-mono { font-family: "Consolas", "Courier New", monospace; font-size: 11.2px; }
+    .tg-edge-label { font-family: "Segoe UI", Arial, sans-serif; font-size: 11.8px; font-weight: 600; paint-order: stroke; stroke: #ffffff; stroke-width: 6px; stroke-linejoin: round; }
+    .tg-badge { font-family: "Segoe UI", Arial, sans-serif; font-size: 10px; font-weight: 700; }
+  </style>
+  <marker id="arrow-code" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#0f766e"/></marker>
+  <marker id="arrow-db" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#6d28d9"/></marker>
+  <marker id="arrow-ui" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#475569"/></marker>
+  <marker id="arrow-dashed" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 1.2 L 9 5 L 0 8.8 z" fill="#64748b"/></marker>
+</defs>
+<rect x="0" y="0" width="1160" height="740" fill="#ffffff" rx="6"/>
+<text x="24" y="34" class="tg-title">9. Step 5 Resolver: Deterministic Authority Calculus</text>
+<text x="24" y="54" class="tg-sub">truthguard/resolver/: Zero LLM calls, reads live Postgres per key, fixed rule order &amp; template explanations</text>
+<g>
+  <rect x="30.0" y="88.0" width="318.0" height="102.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 30.0 116.0 L 30.0 96.0 Q 30.0 88.0 38.0 88.0 L 340.0 88.0 Q 348.0 88.0 348.0 96.0 L 348.0 116.0 Z" fill="#0f766e"/>
+  <text x="41.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Input &amp; Pre-Check</text>
+  <text x="41.0" y="134.0" class="tg-box-line" fill="#0f172a">Input: CheckedAnswer + as_of + scope</text>
+  <text x="41.0" y="149.8" class="tg-box-line" fill="#0f172a">If critic.status == 'NO_EVIDENCE':</text>
+  <text x="41.0" y="165.6" class="tg-box-line" fill="#0f172a">  short-circuit overall='NO_EVIDENCE'</text>
+  <text x="41.0" y="181.4" class="tg-box-line" fill="#0f172a">Gather candidate keys -&gt; ledger_pull(db)</text>
+</g>
+<g>
+  <rect x="418.0" y="88.0" width="328.0" height="102.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 418.0 116.0 L 418.0 96.0 Q 418.0 88.0 426.0 88.0 L 738.0 88.0 Q 746.0 88.0 746.0 96.0 L 746.0 116.0 Z" fill="#0f766e"/>
+  <text x="429.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Rules 1 &amp; 2: STATUS &amp; DATE</text>
+  <rect x="670.2" y="93.0" width="67.8" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="704.1" y="105.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Rules 1-2</text>
+  <text x="429.0" y="134.0" class="tg-box-line" fill="#0f172a">STATUS: keep status=='approved' &amp;</text>
+  <text x="429.0" y="149.8" class="tg-box-line" fill="#0f172a">  review_state != 'pending' (NOT_APPROVED)</text>
+  <text x="429.0" y="165.6" class="tg-box-line" fill="#0f172a">DATE: effective_from &lt;= as_of &lt;= eff_to</text>
+  <text x="429.0" y="181.4" class="tg-box-line" fill="#0f172a">  (NOT_YET_IN_FORCE / EXPIRED)</text>
+</g>
+<g>
+  <rect x="816.0" y="88.0" width="314.0" height="102.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 816.0 116.0 L 816.0 96.0 Q 816.0 88.0 824.0 88.0 L 1122.0 88.0 Q 1130.0 88.0 1130.0 96.0 L 1130.0 116.0 Z" fill="#0f766e"/>
+  <text x="827.0" y="107.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Rule 3: SCOPE</text>
+  <rect x="1072.8" y="93.0" width="49.2" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="1097.4" y="105.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Rule 3</text>
+  <text x="827.0" y="134.0" class="tg-box-line" fill="#0f172a">If asker_scope given: drop mismatch</text>
+  <text x="827.0" y="149.8" class="tg-box-line" fill="#0f172a">If unknown &amp; multiple scopes or</text>
+  <text x="827.0" y="165.6" class="tg-box-line" fill="#0f172a">  scoped/unscoped value conflict:</text>
+  <text x="827.0" y="181.4" class="tg-box-line" fill="#0f172a">  -&gt; outcome SCOPE_UNRESOLVED</text>
+</g>
+<g>
+  <rect x="816.0" y="255.0" width="314.0" height="126.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 816.0 283.0 L 816.0 263.0 Q 816.0 255.0 824.0 255.0 L 1122.0 255.0 Q 1130.0 255.0 1130.0 263.0 L 1130.0 283.0 Z" fill="#0f766e"/>
+  <text x="827.0" y="274.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Rule 4: SUPERSESSION DAG</text>
+  <rect x="1072.8" y="260.0" width="49.2" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="1097.4" y="272.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Rule 4</text>
+  <text x="827.0" y="301.0" class="tg-box-line" fill="#0f172a">Apply links (new -&gt; old) if both active</text>
+  <text x="827.0" y="316.8" class="tg-box-line" fill="#0f172a">Ignore implicit links conf &lt; 0.8</text>
+  <text x="827.0" y="332.6" class="tg-box-line" fill="#0f172a">Block lower-tier overriding policy!</text>
+  <text x="827.0" y="348.4" class="tg-box-line" fill="#0f172a">3-color DFS cycle check -&gt;</text>
+  <text x="827.0" y="364.2" class="tg-box-line" fill="#0f172a">  SUPERSESSION_CYCLE (NEEDS_REVIEW)</text>
+</g>
+<g>
+  <rect x="418.0" y="255.0" width="328.0" height="126.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 418.0 283.0 L 418.0 263.0 Q 418.0 255.0 426.0 255.0 L 738.0 255.0 Q 746.0 255.0 746.0 263.0 L 746.0 283.0 Z" fill="#0f766e"/>
+  <text x="429.0" y="274.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Rules 5 &amp; 6: TIER &amp; RECENCY</text>
+  <rect x="670.2" y="260.0" width="67.8" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="704.1" y="272.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Rules 5-6</text>
+  <text x="429.0" y="301.0" class="tg-box-line" fill="#0f172a">AUTHORITY: 1 statute, 2 policy/amend,</text>
+  <text x="429.0" y="316.8" class="tg-box-line" fill="#0f172a">  3 manual (default null), 4 FAQ, 5 email</text>
+  <text x="429.0" y="332.6" class="tg-box-line" fill="#0f172a">RECENCY: same-tier differing values -&gt;</text>
+  <text x="429.0" y="348.4" class="tg-box-line" fill="#0f172a">  keep latest effective_from/issue_date;</text>
+  <text x="429.0" y="364.2" class="tg-box-line" fill="#0f172a">  same latest date -&gt; NEEDS_REVIEW</text>
+</g>
+<g>
+  <rect x="30.0" y="255.0" width="318.0" height="126.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 30.0 283.0 L 30.0 263.0 Q 30.0 255.0 38.0 255.0 L 340.0 255.0 Q 348.0 255.0 348.0 263.0 L 348.0 283.0 Z" fill="#0f766e"/>
+  <text x="41.0" y="274.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Rules 7 &amp; 8: FINAL</text>
+  <rect x="272.2" y="260.0" width="67.8" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="306.1" y="272.0" text-anchor="middle" class="tg-badge" fill="#0f766e">Rules 7-8</text>
+  <text x="41.0" y="301.0" class="tg-box-line" fill="#0f172a">1 value bucket -&gt; RESOLVED + corroboration</text>
+  <text x="41.0" y="316.8" class="tg-box-line" fill="#0f172a">&gt;1 distinct values -&gt; NEEDS_REVIEW</text>
+  <text x="41.0" y="332.6" class="tg-box-line" fill="#0f172a">0 candidates -&gt; NO_APPLICABLE_CLAIM</text>
+  <text x="41.0" y="348.4" class="tg-box-line" fill="#0f172a">Disagreeing lower-tier claims collected</text>
+  <text x="41.0" y="364.2" class="tg-box-line" fill="#0f172a">  (flagged, never win)</text>
+</g>
+<g>
+  <rect x="30.0" y="455.0" width="525.0" height="175.0" rx="8" fill="#ecfeff" stroke="#0f766e" stroke-width="1.8"/>
+  <path d="M 30.0 483.0 L 30.0 463.0 Q 30.0 455.0 38.0 455.0 L 547.0 455.0 Q 555.0 455.0 555.0 463.0 L 555.0 483.0 Z" fill="#0f766e"/>
+  <text x="41.0" y="474.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Output &amp; Template Explanations</text>
+  <rect x="448.2" y="460.0" width="98.8" height="18" rx="4" fill="#ccfbf1"/>
+  <text x="497.6" y="472.0" text-anchor="middle" class="tg-badge" fill="#0f766e">ResolvedAnswer</text>
+  <text x="41.0" y="501.0" class="tg-box-line" fill="#0f172a">FinalResolvedClaim built ONLY from winning Claim text/value/unit</text>
+  <text x="41.0" y="515.4" class="tg-box-line" fill="#0f172a">Complete rule_trail[STATUS..RECENCY] with before/after counts</text>
+  <text x="41.0" y="529.8" class="tg-box-line" fill="#0f172a">Overall Status:</text>
+  <text x="41.0" y="544.2" class="tg-box-line" fill="#0f172a">  - RESOLVED: all non-migrated keys resolved &amp; critic not UNRESOLVED</text>
+  <text x="41.0" y="558.6" class="tg-box-line" fill="#0f172a">  - PARTIAL: &gt;=1 resolved + unresolved keys or critic UNRESOLVED</text>
+  <text x="41.0" y="573.0" class="tg-box-line" fill="#0f172a">  - NEEDS_REVIEW: 0 final claims resolved; NO_EVIDENCE: empty</text>
+</g>
+<g>
+  <rect x="625.0" y="455.0" width="505.0" height="175.0" rx="8" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.8"/>
+  <path d="M 625.0 483.0 L 625.0 463.0 Q 625.0 455.0 633.0 455.0 L 1122.0 455.0 Q 1130.0 455.0 1130.0 463.0 L 1130.0 483.0 Z" fill="#6d28d9"/>
+  <text x="636.0" y="474.0" class="tg-box-title" style="font-size:13.5px; fill:#ffffff;">Read-Only Postgres Ledger &amp; Audit</text>
+  <rect x="1029.4" y="460.0" width="92.6" height="18" rx="4" fill="#ede9fe"/>
+  <text x="1075.7" y="472.0" text-anchor="middle" class="tg-badge" fill="#6d28d9">resolver_runs</text>
+  <text x="636.0" y="501.0" class="tg-box-line" fill="#1e1b4b">Ledger queries read directly from Postgres:</text>
+  <text x="636.0" y="516.8" class="tg-box-line" fill="#1e1b4b">  documents, claims, supersession_links</text>
+  <text x="636.0" y="532.6" class="tg-box-line" fill="#1e1b4b">ZERO mutations to ledger tables.</text>
+  <text x="636.0" y="548.4" class="tg-box-line" fill="#1e1b4b">Optional audit log appended to resolver_runs table</text>
+  <text x="636.0" y="564.2" class="tg-box-line" fill="#1e1b4b">when run from POST /ask or POST /resolve.</text>
+</g>
+<path d="M 348.0 138.0 L 418.0 138.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="360.6" y="117.5" width="44.8" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="383.0" y="129.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Cands</text>
+<path d="M 746.0 138.0 L 816.0 138.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="748.8" y="117.5" width="64.4" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="781.0" y="129.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">In-Force</text>
+<path d="M 973.0 190.0 L 973.0 255.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="904.8" y="203.0" width="64.4" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="937.0" y="214.5" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Scope OK</text>
+<path d="M 816.0 318.0 L 746.0 318.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="755.4" y="297.5" width="51.3" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="781.0" y="309.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">DAG OK</text>
+<path d="M 418.0 318.0 L 348.0 318.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="354.1" y="297.5" width="57.9" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="383.0" y="309.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Winner?</text>
+<path d="M 189.0 381.0 L 189.0 455.0" fill="none" stroke="#0f766e" stroke-width="1.9" marker-end="url(#arrow-code)"/>
+<rect x="188.1" y="398.5" width="129.9" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="253.0" y="410.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#0f766e">Per-Key Resolution</text>
+<path d="M 555.0 542.0 L 625.0 542.0" fill="none" stroke="#6d28d9" stroke-width="1.9" marker-end="url(#arrow-db)"/>
+<rect x="561.1" y="521.5" width="57.9" height="15.0" rx="3" fill="#ffffff" fill-opacity="0.95"/>
+<text x="590.0" y="533.0" text-anchor="middle" class="tg-edge-label" style="stroke:none;" fill="#6d28d9">Persist</text>
+<line x1="20" y1="697" x2="1140" y2="697" stroke="#e2e8f0" stroke-width="1"/>
+<rect x="24" y="708" width="18" height="14" rx="3" fill="#ecfeff" stroke="#0f766e" stroke-width="1.6"/>
+<text x="49" y="719" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Code / Verification Logic</text>
+<rect x="274" y="708" width="18" height="14" rx="3" fill="#f5f3ff" stroke="#6d28d9" stroke-width="1.6"/>
+<text x="299" y="719" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Database / Postgres + pgvector</text>
+<rect x="524" y="708" width="18" height="14" rx="3" fill="#f8fafc" stroke="#475569" stroke-width="1.6"/>
+<text x="549" y="719" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">UI / LLM Provider / ML Model</text>
+<rect x="774" y="708" width="18" height="14" rx="3" fill="#fafafa" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>
+<text x="799" y="719" style="font-family: Segoe UI, Arial, sans-serif; font-size: 11.5px; fill: #334155;">Optional / Conditional / Planned</text>
+</svg>

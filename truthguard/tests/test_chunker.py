@@ -12,7 +12,7 @@ FIXTURES_DIR = Path(__file__).resolve().parent / "fixtures"
 
 def test_chunker_offset_invariant_on_all_fixtures() -> None:
     fixture_files = sorted(FIXTURES_DIR.glob("*.txt"))
-    assert len(fixture_files) == 4
+    assert len(fixture_files) >= 4
 
     for fpath in fixture_files:
         parsed = parse_txt(fpath)

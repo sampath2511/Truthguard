@@ -12,6 +12,7 @@ import type { ClaimItem, DocumentItem, SupersessionLinkItem } from "../types";
 export function ClaimsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const initialDocId = searchParams.get("doc_id") || "";
+  const requestedClaimId = searchParams.get("claim_id") || "";
 
   const [docId, setDocId] = useState(initialDocId);
   const [subjectInput, setSubjectInput] = useState("");
@@ -67,9 +68,13 @@ export function ClaimsPage() {
     )
       .then((data) => {
         setClaims(data);
-        setSelectedClaim((prev) =>
-          prev && data.some((c) => c.claim_id === prev.claim_id) ? prev : null
-        );
+        setSelectedClaim((prev) => {
+          if (requestedClaimId) {
+            const matched = data.find((c) => c.claim_id === requestedClaimId);
+            if (matched) return matched;
+          }
+          return prev && data.some((c) => c.claim_id === prev.claim_id) ? prev : null;
+        });
       })
       .catch((err) => {
         if (err instanceof DOMException && err.name === "AbortError") return;
